@@ -4,6 +4,7 @@ import { useAuth } from '../../context/AuthContext';
 import { diseaseScanService } from '../../services/diseaseScanService';
 import { vetRequestService } from '../../services/vetRequestService';
 import { getStatusLabel } from '../../i18n/statusMap';
+import { LocationPicker } from '../common/LocationPicker';
 import {
   Stethoscope,
   CheckCircle,
@@ -20,7 +21,7 @@ import {
 
 export const VeterinarianRecommendations = ({ scanId, conditionName }) => {
   const { t } = useTranslation(['farmer', 'common']);
-  const { token } = useAuth();
+  const { user, token } = useAuth();
   const [recommendations, setRecommendations] = useState([]);
   const [farmerRequests, setFarmerRequests] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -30,6 +31,20 @@ export const VeterinarianRecommendations = ({ scanId, conditionName }) => {
   const [selectedVet, setSelectedVet] = useState(null);
   const [showRequestModal, setShowRequestModal] = useState(null);
   const [farmerMessage, setFarmerMessage] = useState('');
+  const [shareLocation, setShareLocation] = useState(false);
+  const [saveToProfile, setSaveToProfile] = useState(true);
+  const [farmerLocation, setFarmerLocation] = useState({
+    village: '',
+    taluka: '',
+    district: '',
+    state: '',
+    postalCode: '',
+    address: '',
+    landmark: '',
+    latitude: null,
+    longitude: null,
+    locationSource: 'manual'
+  });
   const [submittingRequest, setSubmittingRequest] = useState(false);
 
   const fetchRecommendationsAndRequests = async () => {
@@ -78,7 +93,10 @@ export const VeterinarianRecommendations = ({ scanId, conditionName }) => {
         {
           veterinarianId: showRequestModal.veterinarianId,
           diseaseScanId: scanId,
-          farmerMessage: farmerMessage
+          farmerMessage: farmerMessage,
+          shareLocation,
+          saveToProfile,
+          farmerLocation: shareLocation ? farmerLocation : null
         },
         token
       );
@@ -430,6 +448,17 @@ export const VeterinarianRecommendations = ({ scanId, conditionName }) => {
                   className="w-full p-3 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 focus:ring-2 focus:ring-blue-500 outline-none"
                 />
               </div>
+
+              <LocationPicker
+                value={farmerLocation}
+                onChange={setFarmerLocation}
+                savedLocation={user?.savedLocation}
+                shareLocation={shareLocation}
+                onShareLocationChange={setShareLocation}
+                saveToProfile={saveToProfile}
+                onSaveToProfileChange={setSaveToProfile}
+                vetName={showRequestModal.name}
+              />
 
               <div className="p-3 bg-amber-50 border border-amber-200 rounded-xl text-[11px] text-amber-900 flex items-start space-x-2">
                 <Info className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />

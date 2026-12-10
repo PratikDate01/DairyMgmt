@@ -10,22 +10,33 @@ export const analyzeCattleImage = async ({ imageUrl, animalType = 'cow', animalI
   try {
     // If an external AI endpoint is configured (e.g., PyTorch / FastAPI microservice)
     const aiApiUrl = process.env.AI_DISEASE_MODEL_URL;
+    const port = process.env.PORT || 5000;
+    const resolvedImageUrl =
+      imageUrl && imageUrl.startsWith('/api/')
+        ? `http://127.0.0.1:${port}${imageUrl}`
+        : imageUrl;
 
     if (aiApiUrl) {
       try {
         const response = await fetch(aiApiUrl, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ imageUrl, animalType, animalIdTag, symptoms })
+          body: JSON.stringify({ imageUrl: resolvedImageUrl, animalType, animalIdTag, symptoms })
         });
         if (response.ok) {
           const aiData = await response.json();
           return {
-            detectedCondition: aiData.condition || 'Possible Bovine Dermatitis / Skin Condition',
-            confidence: aiData.confidence || 88,
-            symptoms: aiData.symptoms || 'Localized skin inflammation and hair loss detected.',
-            recommendations: aiData.recommendations || 'Apply soothing antiseptic spray and keep affected area clean.',
-            veterinarianRecommended: true,
+            detectedCondition: aiData.condition || 'Inconclusive — Veterinary Examination Recommended',
+            confidence: typeof aiData.confidence === 'number' ? aiData.confidence : 0,
+            symptoms: aiData.symptoms || symptoms || 'Visual indicators require veterinary review.',
+            recommendations:
+              aiData.recommendations ||
+              'Preliminary AI screening completed. Please consult a licensed veterinarian for confirmation.',
+            veterinarianRecommended: aiData.veterinarianRecommended !== false,
+            isInconclusive: Boolean(aiData.isInconclusive),
+            modelVersion: aiData.modelVersion || 'gauseva-cattle-v1.0',
+            datasetVersion: aiData.datasetVersion || '1.0.0',
+            inferenceSource: aiData.inferenceSource || 'pytorch_model',
             disclaimer: 'AI result is an initial screening and should be confirmed by a qualified veterinarian.'
           };
         }
@@ -82,17 +93,78 @@ export const analyzeCattleImage = async ({ imageUrl, animalType = 'cow', animalI
       symptoms: selected.symptoms,
       recommendations: selected.recommendations,
       veterinarianRecommended: selected.vetRecommended,
+      isInconclusive: false,
+      modelVersion: 'gauseva-screening-fallback-v1.0',
+      datasetVersion: '1.0.0',
+      inferenceSource: 'preliminary_screening_fallback',
       disclaimer: 'AI result is an initial screening and should be confirmed by a qualified veterinarian.'
     };
   } catch (error) {
     console.error('Error in aiDiseaseService:', error);
     return {
-      detectedCondition: 'General Livestock Health Assessment Required',
-      confidence: 75,
+      detectedCondition: 'Inconclusive — Veterinary Examination Recommended',
+      confidence: 0,
       symptoms: 'Visual anomaly observed. Detailed examination required.',
       recommendations: 'Keep animal hydrated and request professional veterinarian inspection.',
       veterinarianRecommended: true,
+      isInconclusive: true,
+      modelVersion: 'gauseva-screening-fallback-v1.0',
+      datasetVersion: '1.0.0',
+      inferenceSource: 'preliminary_screening_fallback',
       disclaimer: 'AI result is an initial screening and should be confirmed by a qualified veterinarian.'
     };
   }
+};
+
+/**
+ * Symptom-Based Tabular Screening via FastAPI RandomForest CSV Model (/predict-tabular)
+ */
+export const analyzeCattleSymptoms = async (symptomPayload = {}) => {
+  const tabularApiUrl = process.env.AI_TABULAR_MODEL_URL || 'http://127.0.0.1:8000/predict-tabular';
+
+  try {
+    const response = await fetch(tabularApiUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(symptomPayload)
+    });
+
+    if (response.ok) {
+      const data = await response.json();
+      return {
+        detectedCondition: data.condition || 'Inconclusive — Veterinary Examination Recommended',
+        confidence: typeof data.confidence === 'number' ? data.confidence : 0,
+        symptoms: data.symptoms || 'Structured symptom observations recorded.',
+        recommendations:
+          data.recommendations ||
+          'Preliminary screening completed. Please consult a licensed veterinarian for physical examination.',
+        veterinarianRecommended: data.veterinarianRecommended !== false,
+        isInconclusive: Boolean(data.isInconclusive),
+        isAmbiguous: Boolean(data.isAmbiguous),
+        overlappingConditions: Array.isArray(data.overlappingConditions) ? data.overlappingConditions : [],
+        modelVersion: data.modelVersion || 'gauseva-tabular-logreg-v2.0',
+        datasetVersion: data.datasetVersion || '1.0.0',
+        inferenceSource: data.inferenceSource || 'tabular_csv_model',
+        disclaimer: 'AI result is an initial screening and should be confirmed by a qualified veterinarian.'
+      };
+    }
+  } catch (err) {
+    console.warn('Tabular AI service unavailable:', err.message);
+  }
+
+  return {
+    detectedCondition: 'Inconclusive — Veterinary Examination Recommended',
+    confidence: 0,
+    symptoms: 'Structured symptom observations recorded.',
+    recommendations:
+      'Automated tabular screening service is currently unavailable. Please consult a licensed veterinarian for clinical examination.',
+    veterinarianRecommended: true,
+    isInconclusive: true,
+    isAmbiguous: false,
+    overlappingConditions: [],
+    modelVersion: 'gauseva-tabular-logreg-v2.0',
+    datasetVersion: '1.0.0',
+    inferenceSource: 'preliminary_screening_fallback',
+    disclaimer: 'AI result is an initial screening and should be confirmed by a qualified veterinarian.'
+  };
 };

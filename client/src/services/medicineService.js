@@ -148,10 +148,14 @@ export const medicineService = {
   },
 
   async processPrescription(token, payload) {
+    const isFormData = payload instanceof FormData;
+    const headers = isFormData
+      ? { Authorization: `Bearer ${token}` }
+      : getHeaders(token);
     const response = await fetch(`${API_BASE_URL}/process-prescription`, {
       method: 'POST',
-      headers: getHeaders(token),
-      body: JSON.stringify(payload)
+      headers,
+      body: isFormData ? payload : JSON.stringify(payload)
     });
     let data;
     try {

@@ -15,6 +15,7 @@ import vetRequestRoutes from './routes/vetRequestRoutes.js';
 import fodderListingRoutes from './routes/fodderListingRoutes.js';
 import adminRoutes from './routes/adminRoutes.js';
 import complaintRoutes from './routes/complaintRoutes.js';
+import uploadRoutes from './routes/uploadRoutes.js';
 
 const app = express();
 
@@ -41,6 +42,7 @@ app.use('/api/vet-requests', vetRequestRoutes);
 app.use('/api/fodder-listings', fodderListingRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/complaints', complaintRoutes);
+app.use('/api/uploads', uploadRoutes);
 
 // Health Check Endpoint
 app.get('/api/health', (req, res) => {

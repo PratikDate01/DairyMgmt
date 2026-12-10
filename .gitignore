@@ -30,3 +30,13 @@ coverage/
 scratch/
 *.traineddata
 
+# Dataset Raw/Split Images & Trained Weights
+dataset/raw/
+dataset/processed/
+dataset/train/
+dataset/validation/
+dataset/test/
+ai_service/models/*.pth
+__pycache__/
+*.pyc
+

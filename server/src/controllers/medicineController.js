@@ -1,7 +1,9 @@
+import fs from 'fs';
 import mongoose from 'mongoose';
 import Medicine from '../models/Medicine.js';
 import {
   parseAndValidateBase64Image,
+  validateImageBuffer,
   extractTextFromImage,
   parsePrescriptionLines,
   matchCandidatesToInventory
@@ -624,12 +626,13 @@ export const deactivateMedicine = async (req, res) => {
  * @access Private (Farmer, Medical Provider, Admin)
  */
 export const processPrescription = async (req, res) => {
+  const tempFilePath = req.file?.path;
   try {
     const {
       prescriptionData,
       correctedText,
-      fileName = 'prescription.jpg',
-      fileType = 'image/jpeg',
+      fileName = req.file?.originalname || 'prescription.jpg',
+      fileType = req.file?.mimetype || 'image/jpeg',
       prescribedMedicinesText = ''
     } = req.body;
 
@@ -645,8 +648,23 @@ export const processPrescription = async (req, res) => {
     if (correctedText && typeof correctedText === 'string' && correctedText.trim().length > 0) {
       ocrText = correctedText.trim();
       isManuallyCorrected = true;
+    } else if (req.file) {
+      // Case 2a: Multipart FormData image upload (supports up to 50 MB without Base64 overhead)
+      let imageBuffer;
+      try {
+        imageBuffer = await fs.promises.readFile(req.file.path);
+        validateImageBuffer(imageBuffer);
+      } catch (valErr) {
+        return res.status(400).json({
+          success: false,
+          message: valErr.message || 'Invalid prescription image format.'
+        });
+      }
+      const ocrResult = await extractTextFromImage(imageBuffer);
+      ocrText = ocrResult.rawText || '';
+      ocrConfidence = ocrResult.confidence || 0;
     } else {
-      // Case 2: Process uploaded image file via OCR
+      // Case 2b: Process Base64 image data via OCR
       if (!prescriptionData) {
         return res.status(400).json({
           success: false,
@@ -759,5 +777,9 @@ export const processPrescription = async (req, res) => {
       success: false,
       message: 'Failed to process prescription image: ' + error.message
     });
+  } finally {
+    if (tempFilePath) {
+      fs.promises.unlink(tempFilePath).catch(() => {});
+    }
   }
 };

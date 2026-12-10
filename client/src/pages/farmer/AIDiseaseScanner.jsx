@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../context/AuthContext';
 import { diseaseScanService } from '../../services/diseaseScanService';
 import { cattleService } from '../../services/cattleService';
+import { uploadService, validateImageFile, formatFileSize, resolveImageUrl } from '../../services/uploadService';
 import { getStatusLabel, getGenderLabel } from '../../i18n/statusMap';
 import { VeterinarianRecommendations } from '../../components/farmer/VeterinarianRecommendations';
 import { BackButton } from '../../components/common/BackButton';
@@ -34,8 +35,31 @@ export const AIDiseaseScanner = () => {
   const [selectedCattle, setSelectedCattle] = useState(null);
   const [loadingCattle, setLoadingCattle] = useState(true);
 
+  const [screeningMode, setScreeningMode] = useState('image'); // 'image' | 'symptom'
   const [symptoms, setSymptoms] = useState('');
+  const [symptomForm, setSymptomForm] = useState({
+    cattle_type: 'Cow',
+    age_months: '',
+    body_temperature_c: '',
+    appetite: 'Unknown',
+    milk_production: 'Unknown',
+    rumination: 'Unknown',
+    fever: 'Unknown',
+    skin_lesions: 'Unknown',
+    udder_swelling: 'Unknown',
+    abnormal_milk: 'Unknown',
+    lameness: 'Unknown',
+    mouth_lesions: 'Unknown',
+    salivation: 'Unknown',
+    nasal_discharge: 'Unknown',
+    diarrhea: 'Unknown',
+    respiratory_distress: 'Unknown',
+    abdominal_pain: 'Unknown',
+    lethargy_weakness: 'Unknown'
+  });
+  const [selectedFile, setSelectedFile] = useState(null);
   const [imagePreview, setImagePreview] = useState(null);
+  const [uploadProgress, setUploadProgress] = useState(0);
 
   const [loading, setLoading] = useState(false);
   const [scanResult, setScanResult] = useState(null);
@@ -81,71 +105,116 @@ export const AIDiseaseScanner = () => {
     fetchCattle();
   }, [token, cattleIdParam]);
 
-  // Handle local file selection
+  // Handle local file selection (up to 50 MB)
   const handleFileChange = (e) => {
     const file = e.target.files[0];
     if (!file) return;
 
-    if (!file.type.startsWith('image/')) {
-      setError('Please select a valid image file (JPG, PNG, WEBP).');
+    const validationError = validateImageFile(file, t);
+    if (validationError) {
+      setError(validationError);
       return;
     }
 
-    if (file.size > 10 * 1024 * 1024) {
-      setError('Image file size should be less than 10MB.');
-      return;
+    if (imagePreview && imagePreview.startsWith('blob:')) {
+      URL.revokeObjectURL(imagePreview);
     }
 
     setError('');
-    const reader = new FileReader();
-    reader.onloadend = () => {
-      setImagePreview(reader.result);
-    };
-    reader.readAsDataURL(file);
+    setSelectedFile(file);
+    setUploadProgress(0);
+    setImagePreview(URL.createObjectURL(file));
   };
 
   const handleClearImage = () => {
+    if (imagePreview && imagePreview.startsWith('blob:')) {
+      URL.revokeObjectURL(imagePreview);
+    }
+    setSelectedFile(null);
     setImagePreview(null);
+    setUploadProgress(0);
     setError('');
   };
 
   const handleSubmitScan = async (e) => {
     e.preventDefault();
+    if (loading) return;
 
     if (!selectedCattle) {
       setError('Please select a cattle before running the AI health check.');
       return;
     }
 
-    if (!imagePreview) {
-      setError('Please upload or select an image of the cattle before submitting.');
-      return;
-    }
+    if (screeningMode === 'image') {
+      if (!selectedFile && !imagePreview) {
+        setError('Please upload or select an image of the cattle before submitting.');
+        return;
+      }
 
-    if (!symptoms || !symptoms.trim()) {
-      setError(t('farmer:aiScanner.symptomsRequired', 'Observed symptoms are required. Please describe the symptoms before starting the scan.'));
-      return;
+      if (!symptoms || !symptoms.trim()) {
+        setError(t('farmer:aiScanner.symptomsRequired', 'Observed symptoms are required. Please describe the symptoms before starting the scan.'));
+        return;
+      }
+    } else {
+      const symptomKeys = Object.keys(symptomForm).filter(
+        (k) => !['cattle_type', 'age_months', 'body_temperature_c'].includes(k)
+      );
+      const hasAnyObservation =
+        symptomKeys.some((k) => symptomForm[k] && symptomForm[k] !== 'Unknown') ||
+        Boolean(symptoms.trim());
+      if (!hasAnyObservation) {
+        setError(t('farmer:aiScanner.selectAtLeastOneSymptom', 'Please select at least one observed symptom or enter symptom notes.'));
+        return;
+      }
     }
 
     setLoading(true);
     setError('');
     setScanResult(null);
+    setUploadProgress(0);
 
     try {
-      const data = await diseaseScanService.createScan(
-        {
-          cattleId: selectedCattle._id,
-          animalType: selectedCattle.gender === 'male' ? 'bull' : 'cow',
-          animalIdTag: selectedCattle.nameTag,
-          imageUrl: imagePreview,
-          symptoms: symptoms.trim()
-        },
-        token
-      );
+      if (screeningMode === 'symptom') {
+        const cleanedSymptomPayload = {
+          ...symptomForm,
+          age_months: symptomForm.age_months !== '' ? Number(symptomForm.age_months) : null,
+          body_temperature_c: symptomForm.body_temperature_c !== '' ? Number(symptomForm.body_temperature_c) : null
+        };
+        const data = await diseaseScanService.createScan(
+          {
+            cattleId: selectedCattle._id,
+            animalType: selectedCattle.gender === 'male' ? 'bull' : 'cow',
+            animalIdTag: selectedCattle.nameTag,
+            screeningMode: 'symptom',
+            symptomDetails: cleanedSymptomPayload,
+            symptoms: symptoms.trim()
+          },
+          token
+        );
+        setScanResult(data.data);
+      } else {
+        let uploadedImageUrl = imagePreview;
+        if (selectedFile) {
+          const uploaded = await uploadService.uploadImage(selectedFile, token, setUploadProgress);
+          uploadedImageUrl = uploaded.imageUrl;
+        }
 
-      setScanResult(data.data);
+        const data = await diseaseScanService.createScan(
+          {
+            cattleId: selectedCattle._id,
+            animalType: selectedCattle.gender === 'male' ? 'bull' : 'cow',
+            animalIdTag: selectedCattle.nameTag,
+            screeningMode: 'image',
+            imageUrl: uploadedImageUrl,
+            symptoms: symptoms.trim()
+          },
+          token
+        );
+
+        setScanResult(data.data);
+      }
     } catch (err) {
-      setError(err.message || 'Failed to analyze image. Please try again.');
+      setError(err.response?.data?.message || err.message || 'Failed to analyze screening. Please try again.');
     } finally {
       setLoading(false);
     }
@@ -280,7 +349,42 @@ export const AIDiseaseScanner = () => {
             )}
           </div>
 
-          {/* Section 2: Health / Disease Image Selection */}
+          {/* Screening Mode Switcher */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-1.5 bg-slate-100 rounded-2xl">
+            <button
+              type="button"
+              onClick={() => {
+                setScreeningMode('image');
+                setError('');
+              }}
+              className={`py-2.5 px-4 rounded-xl text-xs font-bold transition flex items-center justify-center space-x-2 ${
+                screeningMode === 'image'
+                  ? 'bg-white text-blue-700 shadow-xs'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              <Upload className="w-4 h-4" />
+              <span>{t('farmer:aiScanner.imageBasedScreening', 'Image-Based Screening')}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setScreeningMode('symptom');
+                setError('');
+              }}
+              className={`py-2.5 px-4 rounded-xl text-xs font-bold transition flex items-center justify-center space-x-2 ${
+                screeningMode === 'symptom'
+                  ? 'bg-white text-emerald-700 shadow-xs'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              <HeartPulse className="w-4 h-4" />
+              <span>{t('farmer:aiScanner.symptomBasedScreening', 'Symptom-Based Health Screening')}</span>
+            </button>
+          </div>
+
+          {/* Section 2: Health / Disease Image Selection OR Structured Symptom Form */}
+          {screeningMode === 'image' ? (
           <div className="space-y-4 pt-4 border-t border-slate-100">
             <h3 className="text-sm font-bold text-slate-900 flex items-center space-x-2">
               <span className="w-6 h-6 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center text-xs font-bold">2</span>
@@ -288,21 +392,41 @@ export const AIDiseaseScanner = () => {
             </h3>
 
             {imagePreview ? (
-              <div className="relative rounded-2xl overflow-hidden border-2 border-blue-500 bg-slate-900 group max-w-md mx-auto">
-                <img src={imagePreview} alt="Cattle health preview" className="w-full h-64 object-cover" />
-                <div className="absolute top-3 right-3 flex space-x-2">
-                  <button
-                    type="button"
-                    onClick={handleClearImage}
-                    className="p-2 bg-red-600/90 text-white rounded-xl hover:bg-red-700 transition shadow-md"
-                    title={t('common:actions.delete', 'Remove Image')}
-                  >
-                    <X className="w-4 h-4" />
-                  </button>
+              <div className="space-y-2 max-w-md mx-auto">
+                <div className="relative rounded-2xl overflow-hidden border-2 border-blue-500 bg-slate-900 group">
+                  <img src={imagePreview} alt="Cattle health preview" className="w-full h-64 object-cover" />
+                  <div className="absolute top-3 right-3 flex space-x-2">
+                    <label
+                      className="px-2.5 py-1.5 bg-white/90 text-slate-800 rounded-xl hover:bg-white transition shadow-md text-[11px] font-bold cursor-pointer"
+                    >
+                      {t('common:upload.replaceImage', 'Replace Image')}
+                      <input
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp"
+                        capture="environment"
+                        onChange={handleFileChange}
+                        className="hidden"
+                      />
+                    </label>
+                    <button
+                      type="button"
+                      onClick={handleClearImage}
+                      className="p-2 bg-red-600/90 text-white rounded-xl hover:bg-red-700 transition shadow-md"
+                      title={t('common:upload.removeImage', 'Remove Image')}
+                    >
+                      <X className="w-4 h-4" />
+                    </button>
+                  </div>
+                  <div className="absolute bottom-3 left-3 right-3 bg-black/60 backdrop-sm p-2 rounded-xl text-white text-xs text-center font-medium">
+                    {selectedCattle?.nameTag || 'Cattle'}
+                    {selectedFile && ` • ${selectedFile.name} (${formatFileSize(selectedFile.size)})`}
+                  </div>
                 </div>
-                <div className="absolute bottom-3 left-3 right-3 bg-black/60 backdrop-sm p-2 rounded-xl text-white text-xs text-center font-medium">
-                  {selectedCattle?.nameTag || 'Cattle'}
-                </div>
+                {loading && uploadProgress > 0 && uploadProgress < 100 && (
+                  <div className="w-full bg-slate-200 rounded-full h-2 overflow-hidden">
+                    <div className="bg-blue-600 h-2 transition-all" style={{ width: `${uploadProgress}%` }} />
+                  </div>
+                )}
               </div>
             ) : (
               <div className="space-y-3">
@@ -314,11 +438,11 @@ export const AIDiseaseScanner = () => {
                     {t('farmer:aiScanner.uploadPhoto', 'Click to Upload or Capture Health Image')}
                   </span>
                   <span className="text-[11px] text-slate-500 block">
-                    (JPG, PNG, WEBP, Max 10MB)
+                    {t('common:upload.maxSizeHint', 'JPG, PNG, WEBP (Max 50 MB)')}
                   </span>
                   <input
                     type="file"
-                    accept="image/*"
+                    accept="image/jpeg,image/png,image/webp"
                     capture="environment"
                     onChange={handleFileChange}
                     className="hidden"
@@ -327,6 +451,90 @@ export const AIDiseaseScanner = () => {
               </div>
             )}
           </div>
+          ) : (
+            <div className="space-y-4 pt-4 border-t border-slate-100">
+              <div className="flex items-center justify-between">
+                <h3 className="text-sm font-bold text-slate-900 flex items-center space-x-2">
+                  <span className="w-6 h-6 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-xs font-bold">2</span>
+                  <span>{t('farmer:aiScanner.symptomBasedScreening', 'Symptom-Based Health Screening')}</span>
+                </h3>
+                <span className="text-[11px] text-slate-500">{t('farmer:aiScanner.csvModelBadge', 'Local CSV Dataset Model')}</span>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">{t('farmer:aiScanner.cattleType', 'Cattle Type')}</label>
+                  <select
+                    value={symptomForm.cattle_type}
+                    onChange={(e) => setSymptomForm({ ...symptomForm, cattle_type: e.target.value })}
+                    className="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900"
+                  >
+                    <option value="Cow">{t('common:status.cow', 'Cow')}</option>
+                    <option value="Buffalo">{t('common:status.buffalo', 'Buffalo')}</option>
+                    <option value="Cattle">{t('common:labels.cattle', 'Cattle')}</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">{t('farmer:aiScanner.ageMonths', 'Age (Months, Optional)')}</label>
+                  <input
+                    type="number"
+                    min="0"
+                    max="360"
+                    placeholder="e.g. 36"
+                    value={symptomForm.age_months}
+                    onChange={(e) => setSymptomForm({ ...symptomForm, age_months: e.target.value })}
+                    className="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">{t('farmer:aiScanner.bodyTemperature', 'Body Temperature (°C, Optional)')}</label>
+                  <input
+                    type="number"
+                    step="0.1"
+                    min="34"
+                    max="44"
+                    placeholder="e.g. 39.5"
+                    value={symptomForm.body_temperature_c}
+                    onChange={(e) => setSymptomForm({ ...symptomForm, body_temperature_c: e.target.value })}
+                    className="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                {[
+                  { key: 'appetite', label: t('farmer:aiScanner.appetite', 'Appetite'), opts: ['Unknown', 'Normal', 'Reduced', 'Absent'] },
+                  { key: 'milk_production', label: t('farmer:aiScanner.milkProduction', 'Milk Production'), opts: ['Unknown', 'Normal', 'Reduced', 'Not Applicable'] },
+                  { key: 'rumination', label: t('farmer:aiScanner.rumination', 'Rumination'), opts: ['Unknown', 'Normal', 'Reduced'] },
+                  { key: 'fever', label: t('farmer:aiScanner.fever', 'Fever'), opts: ['Unknown', 'Absent', 'Present'] },
+                  { key: 'skin_lesions', label: t('farmer:aiScanner.skinLesions', 'Skin Lesions'), opts: ['Unknown', 'Absent', 'Present'] },
+                  { key: 'udder_swelling', label: t('farmer:aiScanner.udderSwelling', 'Udder Swelling'), opts: ['Unknown', 'Absent', 'Present'] },
+                  { key: 'abnormal_milk', label: t('farmer:aiScanner.abnormalMilk', 'Abnormal Milk'), opts: ['Unknown', 'Absent', 'Present'] },
+                  { key: 'lameness', label: t('farmer:aiScanner.lameness', 'Lameness'), opts: ['Unknown', 'Absent', 'Present'] },
+                  { key: 'mouth_lesions', label: t('farmer:aiScanner.mouthLesions', 'Mouth Lesions'), opts: ['Unknown', 'Absent', 'Present'] },
+                  { key: 'salivation', label: t('farmer:aiScanner.salivation', 'Salivation'), opts: ['Unknown', 'Normal', 'Excessive'] },
+                  { key: 'nasal_discharge', label: t('farmer:aiScanner.nasalDischarge', 'Nasal Discharge'), opts: ['Unknown', 'Absent', 'Present'] },
+                  { key: 'diarrhea', label: t('farmer:aiScanner.diarrhea', 'Diarrhea'), opts: ['Unknown', 'Absent', 'Present'] },
+                  { key: 'respiratory_distress', label: t('farmer:aiScanner.respiratoryDistress', 'Respiratory Distress'), opts: ['Unknown', 'Absent', 'Present'] },
+                  { key: 'abdominal_pain', label: t('farmer:aiScanner.abdominalPain', 'Abdominal Pain / Bloat'), opts: ['Unknown', 'Absent', 'Present'] },
+                  { key: 'lethargy_weakness', label: t('farmer:aiScanner.lethargyWeakness', 'Lethargy / Weakness'), opts: ['Unknown', 'Absent', 'Present'] }
+                ].map((field) => (
+                  <div key={field.key}>
+                    <label className="block text-[11px] font-semibold text-slate-700 mb-1">{field.label}</label>
+                    <select
+                      value={symptomForm[field.key]}
+                      onChange={(e) => setSymptomForm({ ...symptomForm, [field.key]: e.target.value })}
+                      className="w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded-lg text-xs text-slate-900"
+                    >
+                      {field.opts.map((opt) => (
+                        <option key={opt} value={opt}>{opt}</option>
+                      ))}
+                    </select>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
 
           {/* Section 3: Observed Symptoms */}
           <div className="space-y-3 pt-4 border-t border-slate-100">
@@ -342,14 +550,14 @@ export const AIDiseaseScanner = () => {
             </div>
             <textarea
               rows="3"
-              required
+              required={screeningMode === 'image'}
               placeholder={t('farmer:aiScanner.symptomsPlaceholder', 'Enter symptoms (e.g. skin rash, udder swelling, limping, fever, loss of appetite)...')}
               value={symptoms}
               onChange={(e) => {
                 setSymptoms(e.target.value);
                 if (error) setError('');
               }}
-              className={`w-full p-3 bg-white border ${!symptoms.trim() && error ? 'border-red-400 ring-1 ring-red-400' : 'border-slate-300'} rounded-xl text-xs text-slate-900 focus:ring-2 focus:ring-blue-500 outline-none`}
+              className={`w-full p-3 bg-white border ${!symptoms.trim() && error && screeningMode === 'image' ? 'border-red-400 ring-1 ring-red-400' : 'border-slate-300'} rounded-xl text-xs text-slate-900 focus:ring-2 focus:ring-blue-500 outline-none`}
             />
             <p className="text-[11px] text-slate-500 flex items-center space-x-1">
               <span className="text-red-500 font-bold">*</span>
@@ -361,7 +569,7 @@ export const AIDiseaseScanner = () => {
           <div className="pt-4 border-t border-slate-100 flex items-center justify-end">
             <button
               type="submit"
-              disabled={loading || !selectedCattle || !imagePreview || !symptoms.trim()}
+              disabled={loading || !selectedCattle || (screeningMode === 'image' && (!imagePreview || !symptoms.trim()))}
               className="w-full sm:w-auto px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs rounded-xl shadow-md transition disabled:opacity-50 flex items-center justify-center space-x-2"
             >
               {loading ? (
@@ -421,23 +629,61 @@ export const AIDiseaseScanner = () => {
           {/* Result Details */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div>
-              <img src={scanResult.imageUrl} alt="Scanned cattle" className="w-full h-64 object-cover rounded-2xl border border-slate-200" />
+              {scanResult.imageUrl ? (
+                <img src={resolveImageUrl(scanResult.imageUrl)} alt="Scanned cattle" className="w-full h-64 object-cover rounded-2xl border border-slate-200" />
+              ) : (
+                <div className="w-full h-64 rounded-2xl border border-emerald-200 bg-emerald-50/60 flex flex-col items-center justify-center p-6 text-center space-y-2">
+                  <HeartPulse className="w-10 h-10 text-emerald-600" />
+                  <h4 className="text-sm font-bold text-emerald-950">
+                    {t('farmer:aiScanner.symptomBasedScreening', 'Symptom-Based Health Screening')}
+                  </h4>
+                  <p className="text-xs text-emerald-800">
+                    {t('farmer:aiScanner.csvModelResultNote', 'Evaluated using the local CSV cattle-health symptom dataset model (not image analysis).')}
+                  </p>
+                </div>
+              )}
             </div>
 
             <div className="space-y-4">
               <div className="p-4 bg-blue-50/80 border border-blue-200 rounded-2xl space-y-2">
-                <span className="text-[10px] uppercase font-extrabold tracking-wider text-blue-600 block">{t('farmer:aiScanner.detectedCondition', 'Possible Condition Detected')}</span>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[10px] uppercase font-extrabold tracking-wider text-blue-600 block">{t('farmer:aiScanner.detectedCondition', 'Possible Disease')}</span>
+                  <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-white border border-blue-200 text-blue-700">
+                    {scanResult.inferenceSource === 'pytorch_model'
+                      ? t('farmer:aiScanner.pytorchModel', 'PyTorch Image Model')
+                      : scanResult.inferenceSource === 'tabular_csv_model'
+                      ? t('farmer:aiScanner.csvModelBadge', 'CSV Symptom Model')
+                      : t('farmer:aiScanner.preliminaryEngine', 'Preliminary Screening')}
+                  </span>
+                </div>
                 <h3 className="text-lg font-extrabold text-blue-950">{scanResult.detectedCondition}</h3>
-                <div className="flex items-center space-x-2 pt-1">
-                  <span className="text-xs text-slate-600 font-semibold">{t('farmer:aiScanner.confidence', 'AI Confidence')}:</span>
+                <div className="flex flex-wrap items-center gap-2 pt-1">
+                  <span className="text-xs text-slate-600 font-semibold">{t('farmer:aiScanner.confidence', 'Model Confidence')}:</span>
                   <span className="px-2.5 py-0.5 bg-blue-600 text-white font-bold text-xs rounded-lg">
                     {scanResult.confidence}%
                   </span>
                   <span className={`px-2.5 py-0.5 border font-bold text-xs rounded-lg ${getRiskLevel(scanResult.confidence).color}`}>
-                    {getRiskLevel(scanResult.confidence).label}
+                    {scanResult.isInconclusive ? t('farmer:aiScanner.inconclusive', 'Inconclusive — Veterinary Examination Recommended') : getRiskLevel(scanResult.confidence).label}
                   </span>
                 </div>
+                <p className="text-[11px] text-slate-500">
+                  {t('farmer:aiScanner.confidenceNote', 'Model confidence is a preliminary screening score, not a clinically validated probability.')}
+                </p>
               </div>
+
+              {scanResult.isAmbiguous && scanResult.overlappingConditions?.length > 0 && (
+                <div className="p-3 bg-amber-50 border border-amber-200 rounded-xl text-xs text-amber-900 space-y-1">
+                  <span className="font-bold block">
+                    {t('farmer:aiScanner.overlappingTitle', 'Overlapping Symptoms Across Multiple Conditions')}
+                  </span>
+                  <p className="text-[11px]">
+                    {t('farmer:aiScanner.overlappingDesc', {
+                      conditions: scanResult.overlappingConditions.join(', '),
+                      defaultValue: `In the reference dataset, these symptoms overlap across: ${scanResult.overlappingConditions.join(', ')}. Veterinary examination is needed to distinguish between them.`
+                    })}
+                  </p>
+                </div>
+              )}
 
               <div className="space-y-2">
                 <span className="text-xs font-bold text-slate-700 block">{t('farmer:aiScanner.describeSymptoms', 'Symptoms / Observations')}:</span>

@@ -1,4 +1,7 @@
 import mongoose from 'mongoose';
+import fs from 'fs/promises';
+import path from 'path';
+import { fileURLToPath } from 'url';
 import User from '../models/User.js';
 import Cattle from '../models/Cattle.js';
 import VetRequest from '../models/VetRequest.js';
@@ -647,6 +650,51 @@ export const updateComplaintStatus = async (req, res) => {
     return res.status(500).json({
       success: false,
       message: 'Internal server error while updating complaint'
+    });
+  }
+};
+
+/**
+ * @route GET /api/admin/ai-dataset-info
+ * @desc Return documented cattle-health dataset manifest, split report, and evaluation metrics (if trained)
+ */
+export const getAiDatasetInfo = async (req, res) => {
+  try {
+    const __dirname = path.dirname(fileURLToPath(import.meta.url));
+    const metadataDir = path.resolve(__dirname, '../../../dataset/metadata');
+
+    const readJsonIfExists = async (filename) => {
+      try {
+        const content = await fs.readFile(path.join(metadataDir, filename), 'utf-8');
+        return JSON.parse(content);
+      } catch {
+        return null;
+      }
+    };
+
+    const [manifest, splitReport, evaluationReport, csvReport, tabularEvaluationReport] = await Promise.all([
+      readJsonIfExists('dataset_manifest.json'),
+      readJsonIfExists('split_report.json'),
+      readJsonIfExists('evaluation_report.json'),
+      readJsonIfExists('csv_dataset_report.json'),
+      readJsonIfExists('tabular_evaluation_report.json')
+    ]);
+
+    return res.status(200).json({
+      success: true,
+      data: {
+        manifest,
+        splitReport,
+        evaluationReport,
+        csvReport,
+        tabularEvaluationReport
+      }
+    });
+  } catch (error) {
+    console.error(`Get AI Dataset Info Error: ${error.message}`);
+    return res.status(500).json({
+      success: false,
+      message: 'Failed to retrieve AI dataset and model metadata.'
     });
   }
 };

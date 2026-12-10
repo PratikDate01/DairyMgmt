@@ -26,7 +26,22 @@ const diseaseScanSchema = new mongoose.Schema(
     },
     imageUrl: {
       type: String,
-      required: [true, 'Scan image URL is required']
+      default: '',
+      required: [
+        function () {
+          return this.screeningMode !== 'symptom';
+        },
+        'Scan image URL is required for image-based screening'
+      ]
+    },
+    screeningMode: {
+      type: String,
+      enum: ['image', 'symptom'],
+      default: 'image'
+    },
+    symptomDetails: {
+      type: mongoose.Schema.Types.Mixed,
+      default: null
     },
     publicId: {
       type: String,
@@ -60,6 +75,33 @@ const diseaseScanSchema = new mongoose.Schema(
     veterinarianRecommended: {
       type: Boolean,
       default: true
+    },
+    modelVersion: {
+      type: String,
+      trim: true,
+      default: 'gauseva-screening-v1.0'
+    },
+    datasetVersion: {
+      type: String,
+      trim: true,
+      default: '1.0.0'
+    },
+    inferenceSource: {
+      type: String,
+      enum: ['pytorch_model', 'tabular_csv_model', 'preliminary_screening_fallback'],
+      default: 'preliminary_screening_fallback'
+    },
+    isInconclusive: {
+      type: Boolean,
+      default: false
+    },
+    isAmbiguous: {
+      type: Boolean,
+      default: false
+    },
+    overlappingConditions: {
+      type: [String],
+      default: []
     },
     veterinarianReviewStatus: {
       type: String,

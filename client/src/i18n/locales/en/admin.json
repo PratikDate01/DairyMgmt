@@ -186,7 +186,22 @@
     "licensePlaceholder": "e.g. VET-MH-2024-8841",
     "complaintTitlePlaceholder": "e.g. Discrepancy in milk collection fat rate",
     "ecosystemNotice1": "All reporting aggregations displayed in this dashboard and the dedicated reports page are computed dynamically from active MongoDB collections",
-    "ecosystemNotice2": "Admin oversight does not duplicate financial ledgers or alter clinical examination findings without authorized doctor progression."
+    "ecosystemNotice2": "Admin oversight does not duplicate financial ledgers or alter clinical examination findings without authorized doctor progression.",
+    "aiDatasetTitle": "AI Disease Screening — Dataset & Model Status",
+    "csvDatasetTitle": "Local CSV Symptom Dataset",
+    "tabularModelTitle": "Tabular Symptom Model Status",
+    "datasetNotAvailable": "Dataset Not Available",
+    "modelTrainingRequired": "Model Training Required",
+    "complaintsSubtitle": "User-submitted dispute and support complaints with administrative status resolution",
+    "fodderSubtitle": "Farmer-to-farmer fodder listings with administrative moderation control",
+    "medicalStores": "Medical Stores",
+    "medicinesSubtitle": "System-wide pharmaceutical catalog registered by verified Medical Stores",
+    "primarySources": "Primary Sources & License",
+    "supportedCategories": "Supported Categories",
+    "trainingEvaluation": "Training & Evaluation",
+    "accuracyLabel": "Accuracy",
+    "macroF1Label": "Macro F1",
+    "notAvailable": "N/A"
   },
   "users": {
     "title": "Platform User Directory",

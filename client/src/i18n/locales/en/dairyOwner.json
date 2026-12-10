@@ -19,7 +19,8 @@
     "verificationRejectedTitle": "Dairy Account Verification Rejected",
     "verificationRejectedDesc": "Your dairy registration could not be verified by the administrator. Please update your license details or contact support.",
     "verificationRejectedReason": "Admin Notes: {{notes}}",
-    "verifiedDairyNotice": "Verified Dairy Enterprise — License: {{license}} ({{center}})"
+    "verifiedDairyNotice": "Verified Dairy Enterprise — License: {{license}} ({{center}})",
+    "subtitle": "Manage connected farmers, daily milk collection shifts, payouts, and reports."
   },
   "collection": {
     "title": "Milk Collection Intake",
@@ -111,7 +112,8 @@
     "historyLogSubtitle": "Search, filter, and review all recorded shift collection entries",
     "noCollectionRecordsFound": "No Collection Records Found",
     "noCollectionRecordsFoundDesc": "No milk collection records match the selected filter parameters.",
-    "ratePlaceholder": "e.g. 45.00"
+    "ratePlaceholder": "e.g. 45.00",
+    "outstandingBalance": "Outstanding Balance"
   },
   "payments": {
     "title": "Payment Settlement Ledger",
@@ -193,7 +195,9 @@
     "historySubtitle": "Past settlement ledger records",
     "noHistoryTitle": "No Settlement Records Found",
     "noHistoryDesc": "No payment settlement history matches the selected filters.",
-    "viewDetails": "View Details"
+    "viewDetails": "View Details",
+    "pendingOutstanding": "Pending Outstanding",
+    "totalPaid": "Total Paid Out"
   },
   "farmers": {
     "title": "Connected Farmers Directory",

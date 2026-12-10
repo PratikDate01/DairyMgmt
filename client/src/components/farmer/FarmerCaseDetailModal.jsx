@@ -250,19 +250,19 @@ export const FarmerCaseDetailModal = ({ requestItem, onClose }) => {
                     </span>
                   </div>
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-slate-600">
-                    <p>Examined: <strong className="text-slate-800">{new Date(requestItem.followUp.physicalExamination.examinedAt || requestItem.followUp.conductedAt || Date.now()).toLocaleDateString()}</strong></p>
-                    <p>Temperature: <strong className="text-slate-800">{requestItem.followUp.physicalExamination.temperature || 'Normal'}</strong></p>
-                    <p>Appetite: <strong className="text-slate-800 capitalize">{requestItem.followUp.physicalExamination.appetite || 'Normal'}</strong></p>
-                    <p>Recovery: <strong className="text-slate-800 capitalize">{requestItem.followUp.physicalExamination.recoveryStatus?.replace('_', ' ') || 'In Progress'}</strong></p>
+                    <p>{t('farmer:caseDetailsModal.examined', 'Examined:')} <strong className="text-slate-800">{new Date(requestItem.followUp.physicalExamination.examinedAt || requestItem.followUp.conductedAt || Date.now()).toLocaleDateString()}</strong></p>
+                    <p>{t('farmer:caseDetailsModal.temperature', 'Temperature:')} <strong className="text-slate-800">{requestItem.followUp.physicalExamination.temperature || t('common:status.normal', 'Normal')}</strong></p>
+                    <p>{t('farmer:caseDetailsModal.appetite', 'Appetite:')} <strong className="text-slate-800 capitalize">{requestItem.followUp.physicalExamination.appetite || t('common:status.normal', 'Normal')}</strong></p>
+                    <p>{t('farmer:caseDetailsModal.recovery', 'Recovery:')} <strong className="text-slate-800 capitalize">{getStatusLabel(requestItem.followUp.physicalExamination.recoveryStatus || 'in_progress', t)}</strong></p>
                   </div>
                   {requestItem.followUp.physicalExamination.physicalFindings && (
                     <p className="text-slate-700 pt-1">
-                      <strong>Doctor Findings:</strong> {requestItem.followUp.physicalExamination.physicalFindings}
+                      <strong>{t('farmer:caseDetailsModal.doctorFindings', 'Doctor Findings:')}</strong> {requestItem.followUp.physicalExamination.physicalFindings}
                     </p>
                   )}
                   {requestItem.followUp.physicalExamination.observations && (
                     <p className="text-slate-700">
-                      <strong>Directives & Notes:</strong> {requestItem.followUp.physicalExamination.observations}
+                      <strong>{t('farmer:caseDetailsModal.directivesNotes', 'Directives & Notes:')}</strong> {requestItem.followUp.physicalExamination.observations}
                     </p>
                   )}
                 </div>

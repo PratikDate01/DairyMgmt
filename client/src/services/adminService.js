@@ -159,5 +159,16 @@ export const adminService = {
     const data = await response.json();
     if (!response.ok) throw new Error(data.message || 'Failed to update complaint');
     return data;
+  },
+
+  // 8. AI Dataset & Model Metadata
+  async getAiDatasetInfo(token) {
+    const response = await fetch(`${API_BASE_URL}/ai-dataset-info`, {
+      method: 'GET',
+      headers: getHeaders(token)
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.message || 'Failed to fetch AI dataset info');
+    return data;
   }
 };

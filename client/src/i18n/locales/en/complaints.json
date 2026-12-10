@@ -18,7 +18,6 @@
   "resolvedOn": "Resolved On",
   "noComplaints": "No complaints or support tickets found in this view.",
   "successMsg": "Your complaint has been submitted for administrative review.",
-
   "categories": {
     "general": "General Support",
     "milk_collection": "Milk Collection Discrepancy",
@@ -27,5 +26,6 @@
     "medicines": "Medicine Procurement / Order",
     "fodder": "Fodder Marketplace Issue",
     "account": "Account & Verification Support"
-  }
+  },
+  "noResolutionNotes": "Awaiting administrator evaluation & resolution notes"
 }

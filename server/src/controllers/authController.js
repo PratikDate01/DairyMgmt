@@ -1,5 +1,6 @@
 import jwt from 'jsonwebtoken';
 import { OAuth2Client } from 'google-auth-library';
+import { sanitizeAndValidateLocation } from '../utils/locationUtils.js';
 import User from '../models/User.js';
 import OTP from '../models/OTP.js';
 import { normalizePhone, normalizeIdentity } from '../utils/phoneUtils.js';
@@ -931,6 +932,81 @@ export const googleAuth = async (req, res) => {
     return res.status(500).json({
       success: false,
       message: 'Internal server error during Google authentication'
+    });
+  }
+};
+
+/**
+ * @route PUT /api/auth/location
+ * @desc Save, update, or clear the authenticated user's saved location
+ * @access Private
+ */
+export const updateMyLocation = async (req, res) => {
+  try {
+    const { clearLocation, ...locationPayload } = req.body || {};
+
+    let updatedLocation;
+    if (clearLocation) {
+      updatedLocation = {
+        village: '',
+        locality: '',
+        taluka: '',
+        district: '',
+        state: '',
+        postalCode: '',
+        address: '',
+        landmark: '',
+        latitude: null,
+        longitude: null,
+        locationSource: 'none',
+        updatedAt: new Date()
+      };
+    } else {
+      const validated = sanitizeAndValidateLocation(
+        { ...locationPayload, consentGranted: true },
+        { requireConsent: false }
+      );
+      if (!validated) {
+        return res.status(400).json({
+          success: false,
+          message: 'Valid location details are required.'
+        });
+      }
+      updatedLocation = {
+        village: validated.village,
+        locality: validated.locality,
+        taluka: validated.taluka,
+        district: validated.district,
+        state: validated.state,
+        postalCode: validated.postalCode,
+        address: validated.address,
+        landmark: validated.landmark,
+        latitude: validated.latitude,
+        longitude: validated.longitude,
+        locationSource: validated.locationSource === 'none' ? 'manual' : validated.locationSource,
+        updatedAt: new Date()
+      };
+    }
+
+    const user = await User.findByIdAndUpdate(
+      req.user.id,
+      { $set: { savedLocation: updatedLocation } },
+      { new: true }
+    ).select('savedLocation');
+
+    if (!user) {
+      return res.status(404).json({ success: false, message: 'User not found.' });
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: clearLocation ? 'Saved location cleared.' : 'Saved location updated successfully.',
+      data: user.savedLocation
+    });
+  } catch (error) {
+    return res.status(400).json({
+      success: false,
+      message: error.message || 'Failed to update location.'
     });
   }
 };

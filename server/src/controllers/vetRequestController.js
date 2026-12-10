@@ -2,6 +2,7 @@ import VetRequest from '../models/VetRequest.js';
 import DiseaseScan from '../models/DiseaseScan.js';
 import Cattle from '../models/Cattle.js';
 import User from '../models/User.js';
+import { sanitizeAndValidateLocation, applyLocationConsentPrivacy } from '../utils/locationUtils.js';
 
 /**
  * Helper function to select the next suitable veterinarian using Phase 20 recommendation scoring
@@ -61,7 +62,15 @@ export const findNextEligibleVeterinarian = async (scan, attemptedVetIds = []) =
  */
 export const createVetRequest = async (req, res) => {
   try {
-    const { veterinarianId, diseaseScanId, farmerMessage = '' } = req.body;
+    const {
+      veterinarianId,
+      diseaseScanId,
+      farmerMessage = '',
+      shareLocation = false,
+      useSavedLocation = false,
+      saveToProfile = false,
+      farmerLocation = null
+    } = req.body;
 
     if (!veterinarianId || !diseaseScanId) {
       return res.status(400).json({
@@ -122,6 +131,60 @@ export const createVetRequest = async (req, res) => {
     // Derive fields server-side from authoritative DiseaseScan record
     const riskLevel = scan.confidence >= 88 ? 'High' : scan.confidence >= 80 ? 'Moderate' : 'Low';
 
+    // Handle explicit farmer location sharing & consent snapshot
+    let locationSnapshot = {
+      consentGranted: false,
+      locationSource: 'none'
+    };
+
+    if (shareLocation) {
+      let sourceLoc = farmerLocation;
+      if (useSavedLocation && !sourceLoc) {
+        const farmerDoc = await User.findById(req.user.id).select('savedLocation');
+        sourceLoc = farmerDoc?.savedLocation ? { ...farmerDoc.savedLocation.toObject?.() || farmerDoc.savedLocation, locationSource: 'saved' } : null;
+      }
+
+      try {
+        const validated = sanitizeAndValidateLocation({
+          ...(sourceLoc || {}),
+          consentGranted: true
+        });
+        if (!validated) {
+          return res.status(400).json({
+            success: false,
+            message: 'Location details are required when location sharing is enabled.'
+          });
+        }
+        locationSnapshot = validated;
+
+        if (saveToProfile && !useSavedLocation) {
+          await User.findByIdAndUpdate(req.user.id, {
+            $set: {
+              savedLocation: {
+                village: validated.village,
+                locality: validated.locality,
+                taluka: validated.taluka,
+                district: validated.district,
+                state: validated.state,
+                postalCode: validated.postalCode,
+                address: validated.address,
+                landmark: validated.landmark,
+                latitude: validated.latitude,
+                longitude: validated.longitude,
+                locationSource: validated.locationSource,
+                updatedAt: new Date()
+              }
+            }
+          });
+        }
+      } catch (locErr) {
+        return res.status(400).json({
+          success: false,
+          message: locErr.message || 'Invalid location details.'
+        });
+      }
+    }
+
     const newRequest = new VetRequest({
       farmer: req.user.id,
       veterinarian: targetVet._id,
@@ -131,6 +194,7 @@ export const createVetRequest = async (req, res) => {
       aiCondition: scan.detectedCondition || 'General Health Concern',
       riskLevel: riskLevel,
       farmerMessage: farmerMessage.trim(),
+      farmerLocation: locationSnapshot,
       status: 'pending',
       requestedAt: new Date()
     });
@@ -224,7 +288,7 @@ export const getVeterinarianRequests = async (req, res) => {
     return res.status(200).json({
       success: true,
       count: requests.length,
-      data: requests
+      data: requests.map(applyLocationConsentPrivacy)
     });
   } catch (error) {
     console.error('Error fetching vet incoming requests:', error);
@@ -277,13 +341,86 @@ export const getVetRequestById = async (req, res) => {
 
     return res.status(200).json({
       success: true,
-      data: vetReq
+      data: applyLocationConsentPrivacy(vetReq)
     });
   } catch (error) {
     console.error('Error fetching vet request detail:', error);
     return res.status(500).json({
       success: false,
       message: 'Failed to fetch request details.'
+    });
+  }
+};
+
+/**
+ * @desc    Update or revoke farmer location sharing consent for a specific veterinary request
+ * @route   PATCH /api/vet-requests/:id/location-consent
+ * @access  Private (Farmer, Admin)
+ */
+export const updateVetRequestLocationConsent = async (req, res) => {
+  try {
+    const vetReq = await VetRequest.findById(req.params.id);
+    if (!vetReq) {
+      return res.status(404).json({
+        success: false,
+        message: 'Veterinarian request record not found.'
+      });
+    }
+
+    if (req.user.role === 'farmer' && vetReq.farmer.toString() !== req.user.id) {
+      return res.status(403).json({
+        success: false,
+        message: 'Forbidden. You can only manage location consent for your own requests.'
+      });
+    }
+
+    const { consentGranted, farmerLocation } = req.body || {};
+    if (consentGranted === false) {
+      vetReq.farmerLocation = {
+        village: '',
+        locality: '',
+        taluka: '',
+        district: '',
+        state: '',
+        postalCode: '',
+        address: '',
+        landmark: '',
+        latitude: null,
+        longitude: null,
+        locationSource: 'none',
+        consentGranted: false,
+        sharedAt: vetReq.farmerLocation?.sharedAt || null,
+        consentRevokedAt: new Date()
+      };
+    } else if (consentGranted === true) {
+      const validated = sanitizeAndValidateLocation({
+        ...(farmerLocation || {}),
+        consentGranted: true
+      });
+      vetReq.farmerLocation = {
+        ...validated,
+        consentRevokedAt: null
+      };
+    } else {
+      return res.status(400).json({
+        success: false,
+        message: 'consentGranted boolean is required.'
+      });
+    }
+
+    await vetReq.save();
+
+    return res.status(200).json({
+      success: true,
+      message: consentGranted
+        ? 'Location sharing enabled for this consultation.'
+        : 'Location sharing consent revoked for this consultation.',
+      data: applyLocationConsentPrivacy(vetReq)
+    });
+  } catch (error) {
+    return res.status(400).json({
+      success: false,
+      message: error.message || 'Failed to update location sharing consent.'
     });
   }
 };

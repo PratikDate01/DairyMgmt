@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../context/AuthContext';
 import { cattleService } from '../../services/cattleService';
 import { diseaseScanService } from '../../services/diseaseScanService';
+import { uploadService, validateImageFile, formatFileSize, resolveImageUrl } from '../../services/uploadService';
 import { getStatusLabel, getGenderLabel } from '../../i18n/statusMap';
 import { PageHeader } from '../../components/common/PageHeader';
 import { StatCard } from '../../components/common/StatCard';
@@ -66,17 +67,34 @@ export const MyCattle = () => {
 
   const [formLoading, setFormLoading] = useState(false);
   const [formError, setFormError] = useState('');
+  const [cattleFileInfo, setCattleFileInfo] = useState(null);
+  const [cattleUploadProgress, setCattleUploadProgress] = useState(0);
+  const [cattleUploading, setCattleUploading] = useState(false);
 
-  // System file upload handler
-  const handleCattleImageUpload = (e) => {
+  // System file upload handler (up to 50 MB, streamed to GridFS)
+  const handleCattleImageUpload = async (e) => {
     const file = e.target.files[0];
     if (!file) return;
-    if (!file.type.startsWith('image/')) return;
-    const reader = new FileReader();
-    reader.onloadend = () => {
-      setFormData((prev) => ({ ...prev, imageUrl: reader.result }));
-    };
-    reader.readAsDataURL(file);
+
+    const validationError = validateImageFile(file, t);
+    if (validationError) {
+      setFormError(validationError);
+      return;
+    }
+
+    setFormError('');
+    setCattleFileInfo({ name: file.name, size: file.size });
+    setCattleUploadProgress(0);
+    try {
+      setCattleUploading(true);
+      const uploaded = await uploadService.uploadImage(file, token, setCattleUploadProgress);
+      setFormData((prev) => ({ ...prev, imageUrl: uploaded.imageUrl }));
+    } catch (err) {
+      setFormError(err.response?.data?.message || err.message || 'Image upload failed. Please try again.');
+      setCattleFileInfo(null);
+    } finally {
+      setCattleUploading(false);
+    }
   };
 
   // Fetch Cattle List
@@ -570,21 +588,49 @@ export const MyCattle = () => {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">{t('farmer:cattle.cattlePhotoUpload', 'Cattle Photo (Upload from System)')}</label>
+                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                  {t('farmer:cattle.cattlePhotoUpload', 'Cattle Photo (Upload from System)')}
+                  <span className="text-[10px] text-slate-400 font-normal ml-1.5">({t('common:upload.maxSizeHint', 'JPG, PNG, WEBP, Max 50 MB')})</span>
+                </label>
                 <div className="flex items-center space-x-3">
                   {formData.imageUrl ? (
-                    <img src={formData.imageUrl} alt="Cattle preview" className="w-12 h-12 object-cover rounded-xl border border-slate-200" />
+                    <img src={resolveImageUrl(formData.imageUrl)} alt="Cattle preview" className="w-12 h-12 object-cover rounded-xl border border-slate-200 shrink-0" />
                   ) : (
-                    <div className="w-12 h-12 rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-center text-xl text-slate-400">
+                    <div className="w-12 h-12 rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-center text-xl text-slate-400 shrink-0">
                       🐄
                     </div>
                   )}
-                  <input
-                    type="file"
-                    accept="image/*"
-                    onChange={handleCattleImageUpload}
-                    className="block w-full text-xs text-slate-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 cursor-pointer"
-                  />
+                  <div className="flex-1 space-y-1">
+                    <input
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp"
+                      onChange={handleCattleImageUpload}
+                      disabled={cattleUploading}
+                      className="block w-full text-xs text-slate-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 cursor-pointer"
+                    />
+                    {cattleFileInfo && (
+                      <div className="flex items-center justify-between text-[11px] text-slate-600">
+                        <span className="truncate">{cattleFileInfo.name} ({formatFileSize(cattleFileInfo.size)})</span>
+                        {formData.imageUrl && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setFormData((prev) => ({ ...prev, imageUrl: '' }));
+                              setCattleFileInfo(null);
+                            }}
+                            className="text-red-600 font-semibold hover:underline ml-2"
+                          >
+                            {t('common:upload.removeImage', 'Remove')}
+                          </button>
+                        )}
+                      </div>
+                    )}
+                    {cattleUploading && (
+                      <div className="w-full bg-slate-200 rounded-full h-1.5 overflow-hidden">
+                        <div className="bg-blue-600 h-1.5 transition-all" style={{ width: `${cattleUploadProgress}%` }} />
+                      </div>
+                    )}
+                  </div>
                 </div>
               </div>
 
@@ -700,21 +746,32 @@ export const MyCattle = () => {
                 </div>
               </div>
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">{t('farmer:cattle.updateCattlePhoto', 'Update Cattle Photo (Upload from System)')}</label>
+                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                  {t('farmer:cattle.updateCattlePhoto', 'Update Cattle Photo (Upload from System)')}
+                  <span className="text-[10px] text-slate-400 font-normal ml-1.5">({t('common:upload.maxSizeHint', 'JPG, PNG, WEBP, Max 50 MB')})</span>
+                </label>
                 <div className="flex items-center space-x-3">
                   {formData.imageUrl ? (
-                    <img src={formData.imageUrl} alt="Cattle preview" className="w-12 h-12 object-cover rounded-xl border border-slate-200" />
+                    <img src={resolveImageUrl(formData.imageUrl)} alt="Cattle preview" className="w-12 h-12 object-cover rounded-xl border border-slate-200 shrink-0" />
                   ) : (
-                    <div className="w-12 h-12 rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-center text-xl text-slate-400">
+                    <div className="w-12 h-12 rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-center text-xl text-slate-400 shrink-0">
                       🐄
                     </div>
                   )}
-                  <input
-                    type="file"
-                    accept="image/*"
-                    onChange={handleCattleImageUpload}
-                    className="block w-full text-xs text-slate-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 cursor-pointer"
-                  />
+                  <div className="flex-1 space-y-1">
+                    <input
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp"
+                      onChange={handleCattleImageUpload}
+                      disabled={cattleUploading}
+                      className="block w-full text-xs text-slate-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 cursor-pointer"
+                    />
+                    {cattleUploading && (
+                      <div className="w-full bg-slate-200 rounded-full h-1.5 overflow-hidden">
+                        <div className="bg-blue-600 h-1.5 transition-all" style={{ width: `${cattleUploadProgress}%` }} />
+                      </div>
+                    )}
+                  </div>
                 </div>
               </div>
 

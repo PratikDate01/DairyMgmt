@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { getStatusLabel } from '../../i18n/statusMap';
 import { useAuth } from '../../context/AuthContext';
 import { fodderListingService } from '../../services/fodderListingService';
+import { uploadService, validateImageFile, formatFileSize, resolveImageUrl } from '../../services/uploadService';
 import { PageHeader } from '../../components/common/PageHeader';
 import { SectionCard } from '../../components/common/SectionCard';
 import { EmptyState } from '../../components/common/EmptyState';
@@ -162,25 +163,36 @@ export const FodderMarketplace = () => {
     setIsCreateModalOpen(true);
   };
 
-  // Handle Image File Selection
-  const handleImageFileChange = (e) => {
+  // Handle Image File Selection (up to 50 MB, streamed to GridFS)
+  const [selectedFodderFile, setSelectedFodderFile] = useState(null);
+  const [fodderUploadProgress, setFodderUploadProgress] = useState(0);
+  const [fodderUploading, setFodderUploading] = useState(false);
+
+  const handleImageFileChange = async (e) => {
     const file = e.target.files[0];
-    if (file) {
-      if (!['image/jpeg', 'image/png', 'image/webp', 'image/jpg'].includes(file.type)) {
-        setFormError('Please select a valid image file (JPG, PNG, or WEBP)');
-        return;
-      }
-      if (file.size > 5 * 1024 * 1024) {
-        setFormError('Image size should be less than 5MB');
-        return;
-      }
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        setImagePreview(reader.result);
-        setFormData((prev) => ({ ...prev, imageUrl: reader.result }));
-        setFormError('');
-      };
-      reader.readAsDataURL(file);
+    if (!file) return;
+
+    const validationError = validateImageFile(file, t);
+    if (validationError) {
+      setFormError(validationError);
+      return;
+    }
+
+    setFormError('');
+    setSelectedFodderFile(file);
+    setFodderUploadProgress(0);
+    setImagePreview(URL.createObjectURL(file));
+
+    try {
+      setFodderUploading(true);
+      const uploaded = await uploadService.uploadImage(file, token, setFodderUploadProgress);
+      setFormData((prev) => ({ ...prev, imageUrl: uploaded.imageUrl }));
+    } catch (err) {
+      setFormError(err.response?.data?.message || err.message || 'Image upload failed. Please try again.');
+      setImagePreview('');
+      setSelectedFodderFile(null);
+    } finally {
+      setFodderUploading(false);
     }
   };
 
@@ -646,27 +658,53 @@ export const FodderMarketplace = () => {
                 <label className="block text-xs font-bold text-slate-700 mb-1">{t('farmer:fodder.fodderPhotoOptional', 'Fodder Photo (Optional)')}</label>
                 <div className="flex items-center space-x-4">
                   {imagePreview ? (
-                    <div className="relative w-24 h-24 rounded-2xl overflow-hidden border border-slate-300 shrink-0">
-                      <img src={imagePreview} alt="Fodder Preview" className="w-full h-full object-cover" />
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setImagePreview('');
-                          setFormData((prev) => ({ ...prev, imageUrl: '' }));
-                        }}
-                        className="absolute top-1 right-1 bg-slate-900/70 text-white rounded-full p-0.5"
-                      >
-                        <X className="w-3.5 h-3.5" />
-                      </button>
+                    <div className="flex items-center space-x-3 w-full">
+                      <div className="relative w-24 h-24 rounded-2xl overflow-hidden border border-slate-300 shrink-0">
+                        <img src={resolveImageUrl(imagePreview)} alt="Fodder Preview" className="w-full h-full object-cover" />
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setImagePreview('');
+                            setSelectedFodderFile(null);
+                            setFodderUploadProgress(0);
+                            setFormData((prev) => ({ ...prev, imageUrl: '' }));
+                          }}
+                          className="absolute top-1 right-1 bg-slate-900/70 text-white rounded-full p-0.5"
+                          title={t('common:upload.removeImage', 'Remove Image')}
+                        >
+                          <X className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                      <div className="flex-1 text-xs space-y-1">
+                        {selectedFodderFile && (
+                          <p className="font-semibold text-slate-700 truncate">
+                            {selectedFodderFile.name} ({formatFileSize(selectedFodderFile.size)})
+                          </p>
+                        )}
+                        {fodderUploading && (
+                          <div className="w-full bg-slate-200 rounded-full h-1.5 overflow-hidden">
+                            <div className="bg-emerald-600 h-1.5 transition-all" style={{ width: `${fodderUploadProgress}%` }} />
+                          </div>
+                        )}
+                        <label className="inline-block text-emerald-700 font-bold cursor-pointer hover:underline">
+                          {t('common:upload.replaceImage', 'Replace Image')}
+                          <input
+                            type="file"
+                            accept="image/jpeg,image/png,image/webp"
+                            onChange={handleImageFileChange}
+                            className="hidden"
+                          />
+                        </label>
+                      </div>
                     </div>
                   ) : (
                     <label className="w-full p-4 border-2 border-dashed border-slate-300 hover:border-emerald-500 bg-slate-50 hover:bg-emerald-50/50 rounded-2xl flex flex-col items-center justify-center cursor-pointer transition text-center">
                       <Upload className="w-6 h-6 text-slate-400 mb-1" />
                       <span className="text-xs font-bold text-slate-700">{t('farmer:fodder.clickSelectFodderPhoto', 'Click to Select Fodder Photo')}</span>
-                      <span className="text-[10px] text-slate-400">{t('farmer:fodder.imageLimit5mb', 'JPG, PNG, WEBP (Max 5MB)')}</span>
+                      <span className="text-[10px] text-slate-400">{t('common:upload.maxSizeHint', 'JPG, PNG, WEBP (Max 50 MB)')}</span>
                       <input
                         type="file"
-                        accept="image/*"
+                        accept="image/jpeg,image/png,image/webp"
                         onChange={handleImageFileChange}
                         className="hidden"
                       />

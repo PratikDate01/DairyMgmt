@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { getStatusLabel } from '../../i18n/statusMap';
 import { useAuth } from '../../context/AuthContext';
 import { veterinarianService } from '../../services/veterinarianService';
+import { resolveImageUrl } from '../../services/uploadService';
 import {
   Stethoscope,
   X,
@@ -47,7 +48,7 @@ export const CaseDetailModal = ({ caseData, onClose, onCaseUpdated }) => {
         token
       );
 
-      setSuccessMsg('Veterinarian review recorded successfully!');
+      setSuccessMsg(t('veterinarian:cases.reviewSavedSuccess', 'Veterinarian review recorded successfully!'));
       if (onCaseUpdated) {
         onCaseUpdated(result.data);
       }
@@ -130,11 +131,17 @@ export const CaseDetailModal = ({ caseData, onClose, onCaseUpdated }) => {
                 <span className="font-bold text-slate-800">Cattle Image ({caseData.animalType.toUpperCase()})</span>
                 <span className="text-[11px] font-mono text-slate-500">{caseData.animalIdTag}</span>
               </div>
-              <img
-                src={caseData.imageUrl}
-                alt="Scanned cattle"
-                className="w-full h-48 object-cover rounded-xl border border-slate-200"
-              />
+              {caseData.imageUrl ? (
+                <img
+                  src={resolveImageUrl(caseData.imageUrl)}
+                  alt="Scanned cattle"
+                  className="w-full h-48 object-cover rounded-xl border border-slate-200"
+                />
+              ) : (
+                <div className="w-full h-32 rounded-xl border border-emerald-200 bg-emerald-50/60 flex items-center justify-center p-4 text-center text-xs font-semibold text-emerald-900">
+                  Symptom-Based Health Screening (CSV Model — No Image Uploaded)
+                </div>
+              )}
             </div>
 
             {/* AI Screening Result */}

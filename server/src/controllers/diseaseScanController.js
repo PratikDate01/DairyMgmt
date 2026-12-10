@@ -1,16 +1,24 @@
 import DiseaseScan from '../models/DiseaseScan.js';
 import User from '../models/User.js';
 import Cattle from '../models/Cattle.js';
-import { analyzeCattleImage } from '../services/aiDiseaseService.js';
+import { analyzeCattleImage, analyzeCattleSymptoms } from '../services/aiDiseaseService.js';
 
 /**
- * @desc    Submit a new cattle image for AI disease screening
+ * @desc    Submit a new cattle image or structured symptom profile for AI disease screening
  * @route   POST /api/disease-scans
  * @access  Private (Farmer, Admin)
  */
 export const createDiseaseScan = async (req, res) => {
   try {
-    const { cattleId, animalType, animalIdTag = 'Cattle Tag', imageUrl, symptoms = '' } = req.body;
+    const {
+      cattleId,
+      animalType,
+      animalIdTag = 'Cattle Tag',
+      imageUrl = '',
+      symptoms = '',
+      screeningMode = 'image',
+      symptomDetails = null
+    } = req.body;
 
     if (!cattleId) {
       return res.status(400).json({
@@ -19,21 +27,30 @@ export const createDiseaseScan = async (req, res) => {
       });
     }
 
-    if (!imageUrl || !imageUrl.trim()) {
+    const isSymptomMode = screeningMode === 'symptom';
+
+    if (!isSymptomMode && (!imageUrl || !String(imageUrl).trim())) {
       return res.status(400).json({
         success: false,
-        message: 'Image URL or captured image file is required for disease screening.'
+        message: 'Image URL or captured image file is required for image-based disease screening.'
       });
     }
 
-    if (!symptoms || !String(symptoms).trim()) {
+    if (!isSymptomMode && (!symptoms || !String(symptoms).trim())) {
       return res.status(400).json({
         success: false,
         message: 'Observed symptoms are mandatory for cattle disease screening.'
       });
     }
 
-    const trimmedSymptoms = String(symptoms).trim();
+    if (isSymptomMode && (!symptomDetails || typeof symptomDetails !== 'object')) {
+      return res.status(400).json({
+        success: false,
+        message: 'Structured symptom observations are required for symptom-based screening.'
+      });
+    }
+
+    const trimmedSymptoms = String(symptoms || '').trim();
 
     // Verify cattle existence and ownership
     const cattle = await Cattle.findById(cattleId);
@@ -57,26 +74,39 @@ export const createDiseaseScan = async (req, res) => {
       : (cattle.gender === 'male' ? 'bull' : 'cow');
     const resolvedAnimalTag = cattle.nameTag || animalIdTag;
 
-    // Run AI Disease Screening
-    const aiResult = await analyzeCattleImage({
-      imageUrl,
-      animalType: resolvedAnimalType,
-      animalIdTag: resolvedAnimalTag,
-      symptoms: trimmedSymptoms
-    });
+    // Run AI Disease Screening (Image-Based or Symptom-Based Tabular CSV Model)
+    const aiResult = isSymptomMode
+      ? await analyzeCattleSymptoms(symptomDetails)
+      : await analyzeCattleImage({
+          imageUrl,
+          animalType: resolvedAnimalType,
+          animalIdTag: resolvedAnimalTag,
+          symptoms: trimmedSymptoms
+        });
+
+    const finalSymptomsText =
+      trimmedSymptoms || aiResult.symptoms || 'Structured symptom-based screening observations.';
 
     const newScan = new DiseaseScan({
       farmer: req.user.id,
       cattle: cattle._id,
       animalType: resolvedAnimalType,
       animalIdTag: resolvedAnimalTag,
-      imageUrl,
+      imageUrl: isSymptomMode ? '' : imageUrl,
+      screeningMode: isSymptomMode ? 'symptom' : 'image',
+      symptomDetails: isSymptomMode ? symptomDetails : null,
       scanStatus: 'analyzed',
       detectedCondition: aiResult.detectedCondition,
       confidence: aiResult.confidence,
-      symptoms: trimmedSymptoms,
+      symptoms: finalSymptomsText,
       recommendations: aiResult.recommendations,
       veterinarianRecommended: aiResult.veterinarianRecommended,
+      modelVersion: aiResult.modelVersion || 'gauseva-screening-fallback-v1.0',
+      datasetVersion: aiResult.datasetVersion || '1.0.0',
+      inferenceSource: aiResult.inferenceSource || 'preliminary_screening_fallback',
+      isInconclusive: Boolean(aiResult.isInconclusive),
+      isAmbiguous: Boolean(aiResult.isAmbiguous),
+      overlappingConditions: Array.isArray(aiResult.overlappingConditions) ? aiResult.overlappingConditions : [],
       veterinarianReviewStatus: 'pending_review',
       timeline: [
         {

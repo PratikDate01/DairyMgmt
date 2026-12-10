@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../context/AuthContext';
 import { diseaseScanService } from '../../services/diseaseScanService';
+import { resolveImageUrl } from '../../services/uploadService';
 import { VeterinarianRecommendations } from '../../components/farmer/VeterinarianRecommendations';
 import { BackButton } from '../../components/common/BackButton';
 import { getStatusLabel } from '../../i18n/statusMap';
@@ -141,14 +142,20 @@ export const ScanHistory = () => {
             >
               <div className="flex items-start justify-between">
                 <div className="flex items-center space-x-3">
-                  <img
-                    src={scan.imageUrl}
-                    alt={scan.animalIdTag}
-                    className="w-16 h-16 object-cover rounded-xl border border-slate-200"
-                  />
+                  {scan.imageUrl ? (
+                    <img
+                      src={resolveImageUrl(scan.imageUrl)}
+                      alt={scan.animalIdTag}
+                      className="w-16 h-16 object-cover rounded-xl border border-slate-200 shrink-0"
+                    />
+                  ) : (
+                    <div className="w-16 h-16 rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-700 flex items-center justify-center text-xs font-bold shrink-0 text-center p-1">
+                      CSV
+                    </div>
+                  )}
                   <div>
                     <span className="text-[10px] font-extrabold uppercase text-blue-600 block tracking-wider">
-                      🐄 {scan.cattle?.nameTag || scan.animalIdTag} {scan.cattle?.breed ? `(${scan.cattle.breed})` : ''}
+                      🐄 {scan.cattle?.nameTag || scan.animalIdTag} {scan.cattle?.breed ? `(${scan.cattle.breed})` : ''} • {scan.screeningMode === 'symptom' ? t('farmer:aiScanner.symptomBasedScreening', 'Symptom-Based') : t('farmer:aiScanner.imageBasedScreening', 'Image-Based')}
                     </span>
                     <h4 className="text-sm font-bold text-slate-900 line-clamp-1">{scan.detectedCondition}</h4>
                     <div className="flex items-center space-x-2 text-[11px] text-slate-400 mt-0.5">
@@ -199,7 +206,18 @@ export const ScanHistory = () => {
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <img src={selectedScan.imageUrl} alt="Scan detail" className="w-full h-48 object-cover rounded-xl border border-slate-200" />
+              {selectedScan.imageUrl ? (
+                <img src={resolveImageUrl(selectedScan.imageUrl)} alt="Scan detail" className="w-full h-48 object-cover rounded-xl border border-slate-200" />
+              ) : (
+                <div className="w-full h-48 rounded-xl border border-emerald-200 bg-emerald-50/60 flex flex-col items-center justify-center p-4 text-center space-y-1.5">
+                  <span className="text-xs font-bold text-emerald-900">
+                    {t('farmer:aiScanner.symptomBasedScreening', 'Symptom-Based Health Screening')}
+                  </span>
+                  <span className="text-[11px] text-emerald-700">
+                    Model: {selectedScan.modelVersion || 'gauseva-tabular-rf-v1.0'} • Dataset: v{selectedScan.datasetVersion || '1.0.0'}
+                  </span>
+                </div>
+              )}
               
               <div className="space-y-3 text-xs">
                 <div className="p-3 bg-blue-50 rounded-xl border border-blue-100">

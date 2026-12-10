@@ -12,7 +12,9 @@
     "recentCasesDesc": "Cattle disease scan reports submitted by farmers requiring veterinary consultation.",
     "viewAllQueue": "View All Queue",
     "reviewCase": "Review Case",
-    "noCases": "No disease cases currently reported."
+    "noCases": "No disease cases currently reported.",
+    "aiPreliminary": "AI Diagnostic Preliminary Assessment",
+    "noPendingCases": "There are currently no cattle disease cases matching the selected status filter."
   },
   "cases": {
     "title": "Disease Cases & Consultations Queue",
@@ -29,7 +31,10 @@
     "openWorkspace": "Open Clinical Workspace",
     "declineCase": "Decline / Reassign",
     "confirmDecline": "Declining will automatically reassign this consultation request to the next suitable veterinarian. Proceed?",
-    "noMatchingCases": "No cases found matching the selected filter."
+    "noMatchingCases": "No cases found matching the selected filter.",
+    "reviewCase": "Review Case",
+    "reviewModal": "Clinical Case Review",
+    "reviewSavedSuccess": "Veterinarian review recorded successfully!"
   },
   "workspace": {
     "title": "Clinical Examination & Prescription Workspace",
@@ -139,7 +144,7 @@
     "confirmDiagnosis": "Confirm Final Diagnosis",
     "saveIssuePrescription": "Save & Issue Prescription",
     "completeCaseClose": "Complete Case & Close",
-    "tempPlaceholder": "e.g. 102.5 °F (Normal is ~101.5 °F)",
+    "tempPlaceholder": "e.g. 101.8 °F (Normal)",
     "physicalSymptomsPlaceholder": "Record visible physical signs e.g., skin lesions, udder swelling, nasal discharge, fever, lameness...",
     "observationsPlaceholder": "Detail overall health condition, hydration status, rumination activity, behavior...",
     "additionalNotesPlaceholder": "Any other relevant details or history provided by the farmer...",
@@ -149,7 +154,26 @@
     "careAdvicePlaceholder": "Sanitation advice, milking hygiene, calf segregation, diet adjustments...",
     "generalInstructionsPlaceholder": "Detail instructions e.g. apply teat dip after milking, keep animal clean, complete full antibiotic course...",
     "dietaryAdvicePlaceholder": "Feed modifications, fresh water intake, mineral mixture supplements...",
-    "followUpPlaceholder": "e.g. Schedule check-up if fever persists after 3 days, monitor milk yield recovery..."
+    "followUpPlaceholder": "e.g. Schedule check-up if fever persists after 3 days, monitor milk yield recovery...",
+    "doctorDirectives": "Additional Doctor Directives & Next Steps",
+    "followUpAppetite": "Current Appetite / Rumination",
+    "followUpExamTitle": "Follow-up Physical Examination (Clinical Visit)",
+    "followUpTemp": "Current Temperature (°F)",
+    "physicalFindingsLabel": "Physical Examination Observations & Healing Progress",
+    "recordExamNow": "Record Physical Exam Findings",
+    "recoveryStatus": "Clinical Recovery Status",
+    "voiceTeleConsultation": "Voice Tele-Consultation",
+    "callFarmer": "Call Farmer",
+    "callShort": "Call",
+    "appetiteNormal": "Normal Feeding & Rumination",
+    "appetiteImproving": "Appetite Improving",
+    "appetiteReduced": "Reduced Feed Intake",
+    "appetiteAbsent": "Loss of Appetite / Depressed",
+    "findingsPlaceholder": "Document physical symptoms observed...",
+    "examSavedSuccess": "Clinical examination findings saved successfully!",
+    "diagnosisRequired": "Please enter the doctor final diagnosis.",
+    "diagnosisSavedSuccess": "Veterinarian final diagnosis recorded successfully!",
+    "prescriptionRequired": "Please add at least one medicine or general treatment instruction."
   },
   "pendingCasesPage": {
     "incomingRequestsTab": "Incoming Consultation Requests",

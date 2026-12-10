@@ -1,0 +1,346 @@
+{
+  "totalConflictingProfiles": 25,
+  "totalRecordsInConflicts": 127,
+  "profiles": [
+    {
+      "signature": "Normal|Normal|Normal|Absent|Absent|Absent|Absent|Absent|Absent|Excessive|Absent|Absent|Absent|Absent|Present",
+      "activeSymptoms": [
+        "salivation=Excessive",
+        "lethargy_weakness=Present"
+      ],
+      "totalRecords": 5,
+      "diseaseCounts": {
+        "acetonaemia": 1,
+        "listeriosis": 4
+      }
+    },
+    {
+      "signature": "Normal|Normal|Normal|Absent|Absent|Absent|Absent|Absent|Absent|Normal|Absent|Present|Absent|Absent|Present",
+      "activeSymptoms": [
+        "diarrhea=Present",
+        "lethargy_weakness=Present"
+      ],
+      "totalRecords": 3,
+      "diseaseCounts": {
+        "coccidiosis": 1,
+        "liver_fluke": 1,
+        "peri_weaning_diarrhoea": 1
+      }
+    },
+    {
+      "signature": "Normal|Normal|Normal|Present|Absent|Absent|Absent|Absent|Absent|Excessive|Absent|Absent|Absent|Absent|Present",
+      "activeSymptoms": [
+        "fever=Present",
+        "salivation=Excessive",
+        "lethargy_weakness=Present"
+      ],
+      "totalRecords": 3,
+      "diseaseCounts": {
+        "acetonaemia": 1,
+        "listeriosis": 2
+      }
+    },
+    {
+      "signature": "Normal|Normal|Normal|Present|Absent|Absent|Absent|Absent|Absent|Normal|Absent|Absent|Absent|Absent|Present",
+      "activeSymptoms": [
+        "fever=Present",
+        "lethargy_weakness=Present"
+      ],
+      "totalRecords": 5,
+      "diseaseCounts": {
+        "acetonaemia": 1,
+        "listeriosis": 4
+      }
+    },
+    {
+      "signature": "Normal|Reduced|Normal|Absent|Absent|Absent|Absent|Absent|Absent|Normal|Absent|Present|Absent|Absent|Present",
+      "activeSymptoms": [
+        "milk_production=Reduced",
+        "diarrhea=Present",
+        "lethargy_weakness=Present"
+      ],
+      "totalRecords": 5,
+      "diseaseCounts": {
+        "liver_fluke": 4,
+        "rumen_acidosis": 1
+      }
+    },
+    {
+      "signature": "Normal|Reduced|Normal|Absent|Absent|Absent|Absent|Absent|Absent|Normal|Present|Absent|Present|Absent|Present",
+      "activeSymptoms": [
+        "milk_production=Reduced",
+        "nasal_discharge=Present",
+        "respiratory_distress=Present",
+        "lethargy_weakness=Present"
+      ],
+      "totalRecords": 3,
+      "diseaseCounts": {
+        "calf_pneumonia": 1,
+        "infectious_bovine_rhinotracheitis": 2
+      }
+    },
+    {
+      "signature": "Normal|Reduced|Normal|Present|Absent|Absent|Absent|Absent|Absent|Normal|Absent|Absent|Absent|Absent|Present",
+      "activeSymptoms": [
+        "milk_production=Reduced",
+        "fever=Present",
+        "lethargy_weakness=Present"
+      ],
+      "totalRecords": 3,
+      "diseaseCounts": {
+        "acetonaemia": 1,
+        "rumen_acidosis": 1,
+        "trypanosomosis": 1
+      }
+    },
+    {
+      "signature": "Normal|Reduced|Normal|Present|Absent|Absent|Absent|Absent|Absent|Normal|Absent|Absent|Present|Absent|Present",
+      "activeSymptoms": [
+        "milk_production=Reduced",
+        "fever=Present",
+        "respiratory_distress=Present",
+        "lethargy_weakness=Present"
+      ],
+      "totalRecords": 2,
+      "diseaseCounts": {
+        "calf_pneumonia": 1,
+        "infectious_bovine_rhinotracheitis": 1
+      }
+    },
+    {
+      "signature": "Reduced|Normal|Normal|Absent|Absent|Absent|Absent|Absent|Absent|Excessive|Absent|Absent|Absent|Absent|Present",
+      "activeSymptoms": [
+        "appetite=Reduced",
+        "salivation=Excessive",
+        "lethargy_weakness=Present"
+      ],
+      "totalRecords": 2,
+      "diseaseCounts": {
+        "acetonaemia": 1,
+        "listeriosis": 1
+      }
+    },
+    {
+      "signature": "Reduced|Normal|Normal|Absent|Absent|Absent|Absent|Absent|Absent|Normal|Absent|Absent|Absent|Absent|Present",
+      "activeSymptoms": [
+        "appetite=Reduced",
+        "lethargy_weakness=Present"
+      ],
+      "totalRecords": 4,
+      "diseaseCounts": {
+        "listeriosis": 2,
+        "rift_valley_fever": 2
+      }
+    },
+    {
+      "signature": "Reduced|Normal|Normal|Absent|Absent|Absent|Absent|Absent|Absent|Normal|Absent|Present|Absent|Absent|Present",
+      "activeSymptoms": [
+        "appetite=Reduced",
+        "diarrhea=Present",
+        "lethargy_weakness=Present"
+      ],
+      "totalRecords": 19,
+      "diseaseCounts": {
+        "coccidiosis": 6,
+        "gut_worms": 6,
+        "necrotic_enteritis": 1,
+        "peri_weaning_diarrhoea": 5,
+        "rumen_acidosis": 1
+      }
+    },
+    {
+      "signature": "Reduced|Normal|Normal|Absent|Absent|Absent|Absent|Absent|Absent|Normal|Present|Absent|Absent|Absent|Present",
+      "activeSymptoms": [
+        "appetite=Reduced",
+        "nasal_discharge=Present",
+        "lethargy_weakness=Present"
+      ],
+      "totalRecords": 7,
+      "diseaseCounts": {
+        "calf_pneumonia": 1,
+        "infectious_bovine_rhinotracheitis": 1,
+        "rift_valley_fever": 5
+      }
+    },
+    {
+      "signature": "Reduced|Normal|Normal|Absent|Absent|Absent|Absent|Absent|Present|Normal|Absent|Absent|Present|Absent|Absent",
+      "activeSymptoms": [
+        "appetite=Reduced",
+        "mouth_lesions=Present",
+        "respiratory_distress=Present"
+      ],
+      "totalRecords": 3,
+      "diseaseCounts": {
+        "calf_diphtheria": 2,
+        "infectious_bovine_rhinotracheitis": 1
+      }
+    },
+    {
+      "signature": "Reduced|Normal|Normal|Present|Absent|Absent|Absent|Absent|Absent|Excessive|Absent|Absent|Absent|Absent|Present",
+      "activeSymptoms": [
+        "appetite=Reduced",
+        "fever=Present",
+        "salivation=Excessive",
+        "lethargy_weakness=Present"
+      ],
+      "totalRecords": 2,
+      "diseaseCounts": {
+        "acetonaemia": 1,
+        "listeriosis": 1
+      }
+    },
+    {
+      "signature": "Reduced|Normal|Normal|Present|Absent|Absent|Absent|Absent|Absent|Normal|Absent|Absent|Absent|Absent|Absent",
+      "activeSymptoms": [
+        "appetite=Reduced",
+        "fever=Present"
+      ],
+      "totalRecords": 5,
+      "diseaseCounts": {
+        "listeriosis": 2,
+        "rift_valley_fever": 2,
+        "trypanosomosis": 1
+      }
+    },
+    {
+      "signature": "Reduced|Normal|Normal|Present|Absent|Absent|Absent|Absent|Absent|Normal|Absent|Absent|Absent|Absent|Present",
+      "activeSymptoms": [
+        "appetite=Reduced",
+        "fever=Present",
+        "lethargy_weakness=Present"
+      ],
+      "totalRecords": 8,
+      "diseaseCounts": {
+        "acetonaemia": 2,
+        "listeriosis": 1,
+        "rift_valley_fever": 3,
+        "rumen_acidosis": 2
+      }
+    },
+    {
+      "signature": "Reduced|Normal|Normal|Present|Absent|Absent|Absent|Absent|Absent|Normal|Absent|Absent|Present|Absent|Present",
+      "activeSymptoms": [
+        "appetite=Reduced",
+        "fever=Present",
+        "respiratory_distress=Present",
+        "lethargy_weakness=Present"
+      ],
+      "totalRecords": 8,
+      "diseaseCounts": {
+        "calf_diphtheria": 5,
+        "calf_pneumonia": 2,
+        "infectious_bovine_rhinotracheitis": 1
+      }
+    },
+    {
+      "signature": "Reduced|Normal|Normal|Present|Absent|Absent|Absent|Present|Absent|Normal|Absent|Absent|Absent|Absent|Absent",
+      "activeSymptoms": [
+        "appetite=Reduced",
+        "fever=Present",
+        "lameness=Present"
+      ],
+      "totalRecords": 4,
+      "diseaseCounts": {
+        "blackleg": 3,
+        "foot_rot": 1
+      }
+    },
+    {
+      "signature": "Reduced|Reduced|Normal|Absent|Absent|Absent|Absent|Absent|Absent|Normal|Absent|Absent|Absent|Absent|Absent",
+      "activeSymptoms": [
+        "appetite=Reduced",
+        "milk_production=Reduced"
+      ],
+      "totalRecords": 5,
+      "diseaseCounts": {
+        "infectious_bovine_rhinotracheitis": 1,
+        "schmallen_berg_virus": 3,
+        "trypanosomosis": 1
+      }
+    },
+    {
+      "signature": "Reduced|Reduced|Normal|Absent|Absent|Absent|Absent|Absent|Absent|Normal|Absent|Absent|Absent|Absent|Present",
+      "activeSymptoms": [
+        "appetite=Reduced",
+        "milk_production=Reduced",
+        "lethargy_weakness=Present"
+      ],
+      "totalRecords": 5,
+      "diseaseCounts": {
+        "fatty_liver_syndrome": 3,
+        "rumen_acidosis": 1,
+        "trypanosomosis": 1
+      }
+    },
+    {
+      "signature": "Reduced|Reduced|Normal|Absent|Absent|Absent|Absent|Absent|Absent|Normal|Absent|Absent|Present|Absent|Present",
+      "activeSymptoms": [
+        "appetite=Reduced",
+        "milk_production=Reduced",
+        "respiratory_distress=Present",
+        "lethargy_weakness=Present"
+      ],
+      "totalRecords": 3,
+      "diseaseCounts": {
+        "calf_pneumonia": 2,
+        "infectious_bovine_rhinotracheitis": 1
+      }
+    },
+    {
+      "signature": "Reduced|Reduced|Normal|Absent|Absent|Absent|Absent|Absent|Absent|Normal|Absent|Present|Absent|Absent|Absent",
+      "activeSymptoms": [
+        "appetite=Reduced",
+        "milk_production=Reduced",
+        "diarrhea=Present"
+      ],
+      "totalRecords": 5,
+      "diseaseCounts": {
+        "displaced_abomasum": 1,
+        "schmallen_berg_virus": 4
+      }
+    },
+    {
+      "signature": "Reduced|Reduced|Normal|Present|Absent|Absent|Absent|Absent|Absent|Normal|Absent|Absent|Absent|Absent|Absent",
+      "activeSymptoms": [
+        "appetite=Reduced",
+        "milk_production=Reduced",
+        "fever=Present"
+      ],
+      "totalRecords": 7,
+      "diseaseCounts": {
+        "rumen_acidosis": 1,
+        "schmallen_berg_virus": 4,
+        "trypanosomosis": 2
+      }
+    },
+    {
+      "signature": "Reduced|Reduced|Normal|Present|Absent|Absent|Absent|Absent|Absent|Normal|Absent|Absent|Absent|Absent|Present",
+      "activeSymptoms": [
+        "appetite=Reduced",
+        "milk_production=Reduced",
+        "fever=Present",
+        "lethargy_weakness=Present"
+      ],
+      "totalRecords": 7,
+      "diseaseCounts": {
+        "acetonaemia": 2,
+        "rumen_acidosis": 3,
+        "trypanosomosis": 2
+      }
+    },
+    {
+      "signature": "Reduced|Reduced|Normal|Present|Absent|Absent|Absent|Absent|Absent|Normal|Absent|Present|Absent|Absent|Absent",
+      "activeSymptoms": [
+        "appetite=Reduced",
+        "milk_production=Reduced",
+        "fever=Present",
+        "diarrhea=Present"
+      ],
+      "totalRecords": 4,
+      "diseaseCounts": {
+        "rumen_acidosis": 1,
+        "schmallen_berg_virus": 3
+      }
+    }
+  ]
+}

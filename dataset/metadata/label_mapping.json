@@ -1,0 +1,20 @@
+{
+  "lumpy_skin": {
+    "displayName": "Lumpy Skin Disease (LSD) Screening Alert",
+    "visualIndicators": "Cutaneous nodules on skin surface, raised circular lesions, potential fever signs.",
+    "recommendations": "Isolate animal from herd, implement vector control (fly/mosquito spray), and request urgent veterinary examination.",
+    "veterinarianRecommended": true
+  },
+  "fmd": {
+    "displayName": "Possible Foot and Mouth Disease (FMD) Screening Alert",
+    "visualIndicators": "Vesicular lesions or erosions around muzzle, oral cavity, or interdigital hoof area.",
+    "recommendations": "Isolate animal immediately, restrict movement/contact, disinfect bedding, and contact a licensed veterinarian urgently.",
+    "veterinarianRecommended": true
+  },
+  "normal_skin": {
+    "displayName": "No Apparent Skin Lesion Detected (Normal Skin)",
+    "visualIndicators": "No characteristic LSD nodules or vesicular skin lesions detected in uploaded image.",
+    "recommendations": "Continue routine herd observation. If animal shows fever, lameness, or udder swelling, consult a veterinarian.",
+    "veterinarianRecommended": false
+  }
+}

@@ -52,6 +52,7 @@ export const AdminDashboard = () => {
   // Overview Stats & Recent Feeds
   const [stats, setStats] = useState(null);
   const [recentFeeds, setRecentFeeds] = useState(null);
+  const [aiDatasetInfo, setAiDatasetInfo] = useState(null);
   const [statsLoading, setStatsLoading] = useState(true);
 
   // Tab Data States
@@ -126,10 +127,16 @@ export const AdminDashboard = () => {
     if (!token) return;
     try {
       setStatsLoading(true);
-      const res = await adminService.getOverviewStats(token);
+      const [res, dsRes] = await Promise.all([
+        adminService.getOverviewStats(token),
+        adminService.getAiDatasetInfo(token).catch(() => null)
+      ]);
       if (res.success) {
         setStats(res.stats);
         setRecentFeeds(res.recent);
+      }
+      if (dsRes?.success) {
+        setAiDatasetInfo(dsRes.data);
       }
     } catch (err) {
       setFeedback({ type: 'error', message: err.message || 'Failed to load overview metrics' });
@@ -570,6 +577,117 @@ export const AdminDashboard = () => {
               </span>
             </div>
           </div>
+
+          {/* Lightweight AI Dataset & Model Metadata Card */}
+          {aiDatasetInfo?.manifest && (
+            <div className="p-5 bg-white border border-slate-200 rounded-2xl shadow-xs space-y-3">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100">
+                <div>
+                  <h3 className="text-sm font-bold text-slate-900">
+                    {t('admin:dashboard.aiDatasetTitle', 'AI Disease Screening — Dataset & Model Status')}
+                  </h3>
+                  <p className="text-xs text-slate-500">
+                    {aiDatasetInfo.manifest.datasetName} (v{aiDatasetInfo.manifest.datasetVersion})
+                  </p>
+                </div>
+                <span className="px-2.5 py-1 bg-blue-50 text-blue-700 border border-blue-200 rounded-lg text-[11px] font-bold self-start">
+                  Model: {aiDatasetInfo.manifest.model?.modelVersion || 'gauseva-cattle-v1.0'}
+                </span>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+                <div className="p-3 bg-slate-50 rounded-xl border border-slate-200">
+                  <span className="text-[10px] uppercase font-bold text-slate-400 block mb-1">{t('admin:dashboard.primarySources', 'Primary Sources & License')}</span>
+                  <ul className="space-y-1 text-slate-700">
+                    {(aiDatasetInfo.manifest.sources || []).map((s, idx) => (
+                      <li key={idx}>
+                        <span className="font-semibold">{s.name}</span> ({s.license})
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+                <div className="p-3 bg-slate-50 rounded-xl border border-slate-200">
+                  <span className="text-[10px] uppercase font-bold text-slate-400 block mb-1">{t('admin:dashboard.supportedCategories', 'Supported Categories')}</span>
+                  <div className="flex flex-wrap gap-1.5 mt-1">
+                    {(aiDatasetInfo.manifest.supportedCategories || []).map((cat, idx) => (
+                      <span key={idx} className="px-2 py-0.5 bg-white border border-slate-200 rounded text-[11px] font-medium text-slate-700">
+                        {cat}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+                <div className="p-3 bg-slate-50 rounded-xl border border-slate-200">
+                  <span className="text-[10px] uppercase font-bold text-slate-400 block mb-1">{t('admin:dashboard.trainingEvaluation', 'Training & Evaluation')}</span>
+                  {aiDatasetInfo.evaluationReport ? (
+                    <div className="space-y-0.5 text-slate-700">
+                      <p>{t('admin:dashboard.accuracyLabel', 'Accuracy')}: <strong>{(aiDatasetInfo.evaluationReport.accuracy * 100).toFixed(1)}%</strong></p>
+                      <p>{t('admin:dashboard.macroF1Label', 'Macro F1')}: <strong>{(aiDatasetInfo.evaluationReport.macroF1 * 100).toFixed(1)}%</strong></p>
+                      <p className="text-[11px] text-slate-500">{new Date(aiDatasetInfo.evaluationReport.evaluatedAt).toLocaleDateString()}</p>
+                    </div>
+                  ) : (
+                    <p className="text-slate-600">
+                      Status: <span className="font-semibold">{aiDatasetInfo.manifest.model?.trainingStatus}</span>. No local evaluation metrics generated yet.
+                    </p>
+                  )}
+                </div>
+              </div>
+              {aiDatasetInfo.manifest.unsupportedConditionsNote && (
+                <p className="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 px-3 py-2 rounded-xl">
+                  {aiDatasetInfo.manifest.unsupportedConditionsNote}
+                </p>
+              )}
+
+              {/* Local CSV Symptom Dataset & Tabular Model Status */}
+              <div className="pt-3 border-t border-slate-100 grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+                <div className="p-3 bg-emerald-50/60 rounded-xl border border-emerald-200 space-y-1">
+                  <span className="text-[10px] uppercase font-bold text-emerald-700 block">
+                    {t('admin:dashboard.csvDatasetTitle', 'Local CSV Symptom Dataset')}
+                  </span>
+                  {aiDatasetInfo.csvReport ? (
+                    <>
+                      <p className="text-slate-800">
+                        File: <strong className="font-mono">{aiDatasetInfo.csvReport.csvFile}</strong> (v{aiDatasetInfo.csvReport.datasetVersion})
+                      </p>
+                      <p className="text-slate-700">
+                        Valid Records: <strong>{aiDatasetInfo.csvReport.validRecords}</strong> • Categories: <strong>{aiDatasetInfo.csvReport.numberOfDiseaseCategories}</strong> • Status: <strong className="text-emerald-700">{aiDatasetInfo.csvReport.validationStatus}</strong>
+                      </p>
+                      <p className="text-[11px] text-slate-500">
+                        Top classes: {Object.entries(aiDatasetInfo.csvReport.classDistribution || {}).slice(0, 5).map(([k, v]) => `${k} (${v})`).join(', ')}
+                      </p>
+                    </>
+                  ) : (
+                    <p className="text-slate-600">{t('admin:dashboard.datasetNotAvailable', 'Dataset Not Available')}</p>
+                  )}
+                </div>
+
+                <div className="p-3 bg-blue-50/60 rounded-xl border border-blue-200 space-y-1">
+                  <span className="text-[10px] uppercase font-bold text-blue-700 block">
+                    {t('admin:dashboard.tabularModelTitle', 'Tabular Symptom Model Status')}
+                  </span>
+                  {aiDatasetInfo.tabularEvaluationReport ? (
+                    <>
+                      <p className="text-slate-800">
+                        Model: <strong>{aiDatasetInfo.tabularEvaluationReport.modelType}</strong> ({aiDatasetInfo.tabularEvaluationReport.modelVersion})
+                      </p>
+                      <p className="text-slate-700">
+                        Test Accuracy: <strong>{(aiDatasetInfo.tabularEvaluationReport.accuracy * 100).toFixed(1)}%</strong> • Weighted F1: <strong>{((aiDatasetInfo.tabularEvaluationReport.weightedF1 ?? 0) * 100).toFixed(1)}%</strong> • Macro F1: <strong>{(aiDatasetInfo.tabularEvaluationReport.macroF1 * 100).toFixed(1)}%</strong>
+                      </p>
+                      <p className="text-[11px] text-slate-500">
+                        Split: {aiDatasetInfo.tabularEvaluationReport.trainValRecordCount ?? aiDatasetInfo.tabularEvaluationReport.trainRecordCount} train+val / {aiDatasetInfo.tabularEvaluationReport.testRecordCount} test • Trained: {new Date(aiDatasetInfo.tabularEvaluationReport.trainedAt).toLocaleDateString()}
+                      </p>
+                      <p className="text-[11px] text-slate-600">
+                        Conflicting Profiles: <strong>{aiDatasetInfo.tabularEvaluationReport.conflictingProfilesCount ?? 0}</strong> • Zero-Test-Support Classes: <strong>{aiDatasetInfo.tabularEvaluationReport.zeroTestSupportClasses?.length ?? 0}</strong>
+                      </p>
+                      <p className="text-[11px] text-amber-800">
+                        Calibration: <strong>{aiDatasetInfo.tabularEvaluationReport.calibrationEstablished ? 'Established' : 'Not Established'}</strong> • License: <strong>{aiDatasetInfo.tabularEvaluationReport.licensingStatus || 'Unresolved'}</strong>
+                      </p>
+                    </>
+                  ) : (
+                    <p className="text-slate-600">{t('admin:dashboard.modelTrainingRequired', 'Model Training Required')}</p>
+                  )}
+                </div>
+              </div>
+            </div>
+          )}
 
           {/* Verification Tasks Alert Box */}
           {((stats?.users?.pendingVetVerifications || 0) > 0 || (stats?.users?.pendingStoreVerifications || 0) > 0 || (stats?.users?.pendingDairyVerifications || 0) > 0) && (

@@ -23,6 +23,7 @@ import {
 import { CaseDetailModal } from './CaseDetailModal';
 import { ClinicalWorkspaceModal } from '../../components/veterinarian/ClinicalWorkspaceModal';
 import { BackButton } from '../../components/common/BackButton';
+import { LocationDisplayCard } from '../../components/common/LocationDisplayCard';
 
 export const PendingCases = () => {
   const { t } = useTranslation(['veterinarian', 'common']);
@@ -278,6 +279,9 @@ export const PendingCases = () => {
                           "{reqItem.farmerMessage}"
                         </div>
                       )}
+
+                      {/* Farmer Shared Location */}
+                      <LocationDisplayCard location={reqItem.farmerLocation} compact />
 
                       {/* Rejection Reason display if rejected */}
                       {isRejected && reqItem.rejectionReason && (

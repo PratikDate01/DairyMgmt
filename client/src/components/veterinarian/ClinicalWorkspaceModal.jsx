@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { getStatusLabel } from '../../i18n/statusMap';
 import { useAuth } from '../../context/AuthContext';
 import { vetRequestService } from '../../services/vetRequestService';
+import { LocationDisplayCard } from '../common/LocationDisplayCard';
 import {
   Stethoscope,
   X,
@@ -363,7 +364,7 @@ export const ClinicalWorkspaceModal = ({ requestItem, onClose, onRequestUpdated 
                     <div className="flex items-center justify-between">
                       <span className="text-[10px] font-bold text-teal-900 uppercase tracking-wider flex items-center space-x-1">
                         <Phone className="w-3.5 h-3.5 text-teal-600" />
-                        <span>Voice Tele-Consultation</span>
+                        <span>{t('veterinarian:clinicalWorkspace.voiceTeleConsultation', 'Voice Tele-Consultation')}</span>
                       </span>
                       <span className="px-1.5 py-0.5 bg-emerald-50 text-emerald-700 text-[10px] font-extrabold rounded-md border border-emerald-200">
                         Direct Call Active
@@ -380,11 +381,14 @@ export const ClinicalWorkspaceModal = ({ requestItem, onClose, onRequestUpdated 
                           title="Call Farmer directly"
                         >
                           <Phone className="w-3.5 h-3.5" />
-                          <span>Call Farmer</span>
+                          <span>{t('veterinarian:clinicalWorkspace.callFarmer', 'Call Farmer')}</span>
                         </a>
                       )}
                     </div>
                   </div>
+
+                  {/* Farmer Shared Location */}
+                  <LocationDisplayCard location={currentReq.farmerLocation} />
 
                   {currentReq.farmerMessage && (
                     <div className="mt-2 p-2.5 bg-white border border-slate-200 rounded-xl italic text-slate-700 text-xs">

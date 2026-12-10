@@ -89,6 +89,24 @@ const userSchema = new mongoose.Schema(
       type: String,
       trim: true,
       default: ''
+    },
+    savedLocation: {
+      village: { type: String, trim: true, default: '' },
+      locality: { type: String, trim: true, default: '' },
+      taluka: { type: String, trim: true, default: '' },
+      district: { type: String, trim: true, default: '' },
+      state: { type: String, trim: true, default: '' },
+      postalCode: { type: String, trim: true, default: '' },
+      address: { type: String, trim: true, default: '' },
+      landmark: { type: String, trim: true, default: '' },
+      latitude: { type: Number, default: null },
+      longitude: { type: Number, default: null },
+      locationSource: {
+        type: String,
+        enum: ['gps', 'manual', 'saved', 'none'],
+        default: 'none'
+      },
+      updatedAt: { type: Date, default: null }
     }
   },
   {

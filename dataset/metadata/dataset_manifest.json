@@ -1,0 +1,47 @@
+{
+  "datasetName": "Lumpy Skin Images Dataset & FMD Cattle Benchmark",
+  "datasetVersion": "1.0.0",
+  "lastUpdated": "2026-12-09",
+  "sources": [
+    {
+      "name": "Lumpy Skin Images Dataset",
+      "authors": "Sachin Kumar, Sourabh Shastri",
+      "year": 2022,
+      "doi": "10.17632/w36hpf86j2.1",
+      "url": "https://data.mendeley.com/datasets/w36hpf86j2/1",
+      "license": "CC BY 4.0",
+      "sampleCount": 1024,
+      "classes": ["LUMPY SKIN", "NORMAL SKIN"]
+    },
+    {
+      "name": "FMD Cattle Image Dataset",
+      "authors": "Zenodo Contributors",
+      "year": 2023,
+      "doi": "10.5281/zenodo.7779246",
+      "url": "https://zenodo.org/record/7779246",
+      "license": "CC BY 4.0",
+      "classes": ["Foot and Mouth Disease"]
+    },
+    {
+      "name": "Field-Oriented Benchmark Dataset for FMD-LSD Differential Diagnosis in Beef Cattle",
+      "authors": "Mendeley Data Contributors",
+      "doi": "10.17632/pc79byc827.1",
+      "url": "https://dx.doi.org/10.17632/pc79byc827.1",
+      "license": "CC BY 4.0",
+      "classes": ["FMD", "LSD", "Healthy"]
+    }
+  ],
+  "supportedCategories": [
+    "Lumpy Skin Disease (LSD)",
+    "Normal / Healthy Skin",
+    "Foot and Mouth Disease (FMD)"
+  ],
+  "unsupportedConditionsNote": "Mastitis, Bovine Foot Rot, and Fungal Ringworm are not covered by the primary Mendeley skin-lesion image dataset; low-confidence or out-of-distribution cases return Inconclusive and require veterinary examination.",
+  "model": {
+    "architecture": "PyTorch CNN / Transfer-Learning Classifier (224x224 RGB)",
+    "modelVersion": "gauseva-cattle-v1.0",
+    "trainingStatus": "awaiting_local_dataset_download_and_training",
+    "lastTrainedAt": null,
+    "checkpointPath": "ai_service/models/cattle_disease_model.pth"
+  }
+}

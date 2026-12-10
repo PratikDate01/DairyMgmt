@@ -10,7 +10,8 @@ import {
   getAdminFodderListings,
   moderateFodderListing,
   getAdminComplaints,
-  updateComplaintStatus
+  updateComplaintStatus,
+  getAiDatasetInfo
 } from '../controllers/adminController.js';
 import { authMiddleware } from '../middleware/authMiddleware.js';
 import { requireRole } from '../middleware/roleMiddleware.js';
@@ -45,5 +46,8 @@ router.patch('/fodder-listings/:id/status', moderateFodderListing);
 // 7. Complaints & Dispute Resolution
 router.get('/complaints', getAdminComplaints);
 router.patch('/complaints/:id', updateComplaintStatus);
+
+// 8. AI Dataset & Model Metadata
+router.get('/ai-dataset-info', getAiDatasetInfo);
 
 export default router;

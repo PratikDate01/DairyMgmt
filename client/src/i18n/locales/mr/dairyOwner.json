@@ -19,7 +19,8 @@
     "verificationRejectedTitle": "डेअरी खाते पडताळणी नाकारली",
     "verificationRejectedDesc": "तुमची डेअरी नोंदणी प्रशासकाद्वारे पडताळली जाऊ शकली नाही. कृपया परवान्याचे तपशील अद्ययावत करा किंवा संपर्कात राहा.",
     "verificationRejectedReason": "प्रशासक शेरा: {{notes}}",
-    "verifiedDairyNotice": "पडताळणीकृत डेअरी — परवाना: {{license}} ({{center}})"
+    "verifiedDairyNotice": "पडताळणीकृत डेअरी — परवाना: {{license}} ({{center}})",
+    "subtitle": "जोडलेले शेतकरी, दैनिक दूध संकलन, पेमेंट व अहवालांचे व्यवस्थापन करा."
   },
   "collection": {
     "title": "दूध संकलन नोंद",
@@ -111,7 +112,8 @@
     "historyLogSubtitle": "सर्व नोंदवलेल्या दूध सत्रांच्या नोंदी शोधा, फिल्टर करा आणि तपासा",
     "noCollectionRecordsFound": "कोणत्याही संकलन नोंदी आढळल्या नाहीत",
     "noCollectionRecordsFoundDesc": "निवडलेल्या निकषांनुसार कोणतीही दूध संकलन नोंद आढळली नाही.",
-    "ratePlaceholder": "उदा. ४५.००"
+    "ratePlaceholder": "उदा. ४५.००",
+    "outstandingBalance": "थकबाकी शिल्लक"
   },
   "payments": {
     "title": "पेमेंट सेटलमेंट लेजर",
@@ -193,7 +195,9 @@
     "historySubtitle": "मागील देयक नोंदवही नोंदी",
     "noHistoryTitle": "देयक नोंदी आढळल्या नाहीत",
     "noHistoryDesc": "निवडलेल्या निकषांनुसार देयक इतिहास आढळला नाही.",
-    "viewDetails": "तपशील पहा"
+    "viewDetails": "तपशील पहा",
+    "pendingOutstanding": "प्रलंबित थकबाकी",
+    "totalPaid": "एकूण अदा केलेली रक्कम"
   },
   "farmers": {
     "title": "जोडलेले शेतकरी सूची",

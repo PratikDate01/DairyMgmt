@@ -55,7 +55,8 @@
     "veterinarianQueue": "Veterinarian Queue",
     "milkCollectionEntry": "Milk Collection Entry",
     "dairyPaymentsLedger": "Dairy Payments Ledger",
-    "dashboard": "Dashboard"
+    "dashboard": "Dashboard",
+    "home": "Home"
   },
   "actions": {
     "save": "Save Changes",
@@ -100,7 +101,9 @@
     "manage": "Manage",
     "disconnect": "Disconnect",
     "applyFilter": "Apply Filter",
-    "clearFilters": "Clear All Filters"
+    "clearFilters": "Clear All Filters",
+    "actions": "Actions",
+    "approve": "Approve"
   },
   "status": {
     "all": "All Statuses",
@@ -165,7 +168,20 @@
     "anorexic": "Complete Loss of Appetite / Anorexic",
     "weak": "Weak / Lethargic",
     "mild": "Mild Condition",
-    "severe": "Severe Condition"
+    "severe": "Severe Condition",
+    "declined": "Request Declined",
+    "empty": "No Items Added",
+    "fullyRecovered": "Fully Recovered / Healthy",
+    "improving": "Condition Improving / Positive Response",
+    "item": "Item",
+    "loading": "Loading...",
+    "noData": "No records found",
+    "none": "None specified.",
+    "note": "Notice",
+    "requested": "Requested",
+    "risk": "Risk Level",
+    "stagnant": "Guarded / Slow Progress",
+    "verified": "Verified"
   },
   "empty": {
     "noData": "No data available yet",
@@ -246,7 +262,8 @@
     "customRange": "Custom Date Range",
     "from": "From Date",
     "to": "To Date",
-    "period": "Time Period"
+    "period": "Time Period",
+    "status": "Filter by Status"
   },
   "datePresets": {
     "all": "All",
@@ -258,6 +275,58 @@
     "last10days": "Last 10 Days",
     "last30days": "Last 30 Days",
     "custom": "Custom Range",
-    "customRange": "Custom Range"
+    "customRange": "Custom Range",
+    "lastMonth": "Last Month"
+  },
+  "location": {
+    "farmerLocation": "Farmer Location",
+    "shareMyLocation": "Share My Location",
+    "currentLocation": "Current Location (GPS)",
+    "enterManually": "Enter Address Manually",
+    "useSaved": "Use Saved Location",
+    "saveToProfile": "Save this location to my profile for future requests",
+    "village": "Village / Locality",
+    "taluka": "Taluka / Subdistrict",
+    "district": "District",
+    "state": "State",
+    "postalCode": "Postal Code",
+    "landmark": "Landmark",
+    "fullAddress": "Full Address / Farm Location (Optional)",
+    "viewOnMap": "View on Map",
+    "notAvailable": "Location Not Available",
+    "locationShared": "Location Shared",
+    "detecting": "Detecting...",
+    "permissionDenied": "Location permission was denied. You can still enter your village and district manually below.",
+    "gpsFailed": "Unable to detect GPS coordinates. Please enter your address manually.",
+    "gpsUnsupported": "GPS is not supported by your browser. Please enter your address manually.",
+    "consentExplain": "Your shared location will only be visible to the assigned veterinarian for this request.",
+    "consentExplainVet": "Your shared location will only be visible to Dr. {{name}} for this consultation."
+  },
+  "upload": {
+    "maxSizeError": "Maximum image size is 50 MB",
+    "maxSizeHint": "JPG, PNG, WEBP (Max 50 MB)",
+    "success": "Image uploaded successfully",
+    "invalidFormat": "Invalid image format",
+    "failed": "Upload failed. Please try again.",
+    "uploading": "Uploading image...",
+    "removeImage": "Remove Image",
+    "replaceImage": "Replace Image",
+    "noFile": "Please select an image file."
+  },
+  "dialogs": {
+    "areYouSure": "Are you sure you want to proceed?"
+  },
+  "error": {
+    "actionFailed": "Action failed. Please try again.",
+    "loadFailed": "Failed to load data. Please try again.",
+    "saveFailed": "Failed to save. Please try again."
+  },
+  "fields": {
+    "date": "Date",
+    "notes": "Additional Notes",
+    "price": "Unit Price",
+    "quantity": "Quantity",
+    "status": "Status",
+    "totalPrice": "Total Price"
   }
 }

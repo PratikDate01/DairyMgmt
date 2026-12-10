@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../context/AuthContext';
 import { getStatusLabel } from '../../i18n/statusMap';
 import { medicineService } from '../../services/medicineService';
+import { validateImageFile, formatFileSize } from '../../services/uploadService';
 import { createMedicineRequest } from '../../services/medicineRequestService';
 import { vetRequestService } from '../../services/vetRequestService';
 import { PageHeader } from '../../components/common/PageHeader';
@@ -113,28 +114,27 @@ export const FarmerMedicines = () => {
     }
   };
 
-  // Handle Prescription File Selection
+  // Handle Prescription File Selection (up to 50 MB)
   const handleFileChange = (e) => {
     const file = e.target.files[0];
     if (!file) return;
 
-    const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
-    if (!allowedTypes.includes(file.type)) {
+    const validationError = validateImageFile(file, t);
+    if (validationError) {
       setScanStatus('unsupported-file');
-      setError('Unsupported file type. Please upload a genuine JPG, PNG, or WEBP image.');
+      setError(validationError);
       return;
     }
 
-    if (file.size > 25 * 1024 * 1024) {
-      setScanStatus('unsupported-file');
-      setError('File size exceeds 25MB limit. Please upload an image under 25MB.');
-      return;
+    if (filePreview && filePreview.startsWith('blob:')) {
+      URL.revokeObjectURL(filePreview);
     }
 
     setError('');
     setSelectedFile(file);
     setFileName(file.name);
-    setFileSize((file.size / 1024).toFixed(1) + ' KB');
+    setFileSize(formatFileSize(file.size));
+    setFilePreview(URL.createObjectURL(file));
     setScanStatus('idle');
     setOcrText('');
     setEditedOcrText('');
@@ -142,14 +142,6 @@ export const FarmerMedicines = () => {
     setMatchingMedicines([]);
     setUnmatchedMedicines([]);
     setExtractedMedicines([]);
-
-    const reader = new FileReader();
-    reader.onloadstart = () => setScanStatus('uploading');
-    reader.onloadend = () => {
-      setFilePreview(reader.result);
-      setScanStatus('idle');
-    };
-    reader.readAsDataURL(file);
   };
 
   const handleClearFile = () => {
@@ -174,7 +166,7 @@ export const FarmerMedicines = () => {
   const handleAnalyzePrescription = async (e) => {
     if (e) e.preventDefault();
     if (!selectedFile || !filePreview) {
-      setError('Please select a prescription image file to analyze.');
+      setError(t('farmer:medicines.selectImageError', 'Please select a prescription image file to analyze.'));
       return;
     }
 
@@ -183,12 +175,13 @@ export const FarmerMedicines = () => {
       setError('');
       setScanStatus('scanning');
 
-      const res = await medicineService.processPrescription(token, {
-        prescriptionData: filePreview,
-        fileName,
-        fileType: selectedFile.type,
-        prescribedMedicinesText
-      });
+      const formData = new FormData();
+      formData.append('prescriptionImage', selectedFile);
+      formData.append('fileName', fileName);
+      formData.append('fileType', selectedFile.type);
+      formData.append('prescribedMedicinesText', prescribedMedicinesText);
+
+      const res = await medicineService.processPrescription(token, formData);
 
       const extractedText = res.ocrText || '';
       setOcrText(extractedText);
@@ -216,7 +209,7 @@ export const FarmerMedicines = () => {
   // Re-match when user manually edits OCR text in Section B
   const handleRematchText = async () => {
     if (!editedOcrText.trim()) {
-      setError('Please enter or correct medicine text before re-matching.');
+      setError(t('farmer:medicines.enterTextError', 'Please enter or correct medicine text before re-matching.'));
       return;
     }
 
@@ -478,7 +471,7 @@ export const FarmerMedicines = () => {
                   <Upload className="w-6 h-6" />
                 </div>
                 <span className="text-xs font-bold text-slate-800 block mb-1">{t('farmer:medicines.clickUploadPrompt', 'Click to Upload Prescription Image')}</span>
-                <span className="text-[11px] text-slate-500 block mb-2">Supports JPG, PNG, WEBP (Max 25MB)</span>
+                <span className="text-[11px] text-slate-500 block mb-2">{t('common:upload.maxSizeHint', 'Supports JPG, PNG, WEBP (Max 50 MB)')}</span>
                 <span className="px-3 py-1.5 bg-blue-600 text-white rounded-xl text-xs font-bold shadow-xs hover:bg-blue-700 transition">
                   {t('farmer:medicines.browseSystemFile', 'Browse Image File')}
                 </span>
@@ -504,7 +497,13 @@ export const FarmerMedicines = () => {
                       <span className="text-xs font-bold text-slate-900 block truncate">{fileName}</span>
                       <span className="text-[11px] text-slate-500 block mt-0.5">Size: {fileSize}</span>
                       <span className="px-2 py-0.5 bg-blue-50 text-blue-700 border border-blue-100 text-[10px] font-bold rounded-md inline-block mt-1">
-                        {scanStatus === 'scanning' ? 'Running OCR...' : scanStatus === 'matching' ? 'Matching Inventory...' : scanStatus === 'success' ? 'OCR Analysis Complete' : 'Ready for OCR Scanning'}
+                        {scanStatus === 'scanning'
+                          ? t('farmer:medicines.ocrRunning', 'Running OCR...')
+                          : scanStatus === 'matching'
+                          ? t('farmer:medicines.ocrMatching', 'Matching Inventory...')
+                          : scanStatus === 'success'
+                          ? t('farmer:medicines.ocrComplete', 'OCR Analysis Complete')
+                          : t('farmer:medicines.ocrReady', 'Ready for OCR Scanning')}
                       </span>
                     </div>
                   </div>
@@ -526,12 +525,12 @@ export const FarmerMedicines = () => {
                       {analyzing ? (
                         <>
                           <RefreshCw className="w-4 h-4 animate-spin" />
-                          <span>Extracting Pixels via OCR...</span>
+                          <span>{t('farmer:medicines.extractingPixels', 'Extracting Pixels via OCR...')}</span>
                         </>
                       ) : (
                         <>
                           <Scan className="w-4 h-4" />
-                          <span>Scan Image Text & Match Store</span>
+                          <span>{t('farmer:medicines.scanAndMatch', 'Scan Image Text & Match Store')}</span>
                         </>
                       )}
                     </button>
@@ -543,13 +542,13 @@ export const FarmerMedicines = () => {
                   <label className="text-xs font-bold text-slate-800 flex items-center justify-between">
                     <span className="flex items-center space-x-1.5">
                       <Edit3 className="w-3.5 h-3.5 text-blue-600" />
-                      <span>Optional Doctor Notes / Supplement:</span>
+                      <span>{t('farmer:medicines.optionalNotesLabel', 'Optional Doctor Notes / Supplement:')}</span>
                     </span>
-                    <span className="text-[10px] text-slate-500 font-normal">Adds context if handwriting is partially blurred</span>
+                    <span className="text-[10px] text-slate-500 font-normal">{t('farmer:medicines.optionalNotesHint', 'Adds context if handwriting is partially blurred')}</span>
                   </label>
                   <input
                     type="text"
-                    placeholder="Optional: Enter any handwritten notes or specific dosage instructions..."
+                    placeholder={t('farmer:medicines.optionalNotesPlaceholder', 'Optional: Enter any handwritten notes or specific dosage instructions...')}
                     value={prescribedMedicinesText}
                     onChange={(e) => setPrescribedMedicinesText(e.target.value)}
                     className="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs text-slate-800 focus:ring-2 focus:ring-blue-500 outline-none"
@@ -564,9 +563,9 @@ export const FarmerMedicines = () => {
             <div className="p-6 bg-blue-50/80 border border-blue-200 rounded-2xl text-center space-y-3">
               <RefreshCw className="w-8 h-8 text-blue-600 animate-spin mx-auto" />
               <div>
-                <h3 className="font-bold text-blue-950 text-sm">Optical Character Recognition (OCR) in Progress</h3>
+                <h3 className="font-bold text-blue-950 text-sm">{t('farmer:medicines.ocrInProgressTitle', 'Optical Character Recognition (OCR) in Progress')}</h3>
                 <p className="text-xs text-blue-700 mt-1 max-w-md mx-auto">
-                  Reading image pixels with Tesseract.js, detecting veterinary medicine names, strengths, and dosages, then searching the Medical Store database...
+                  {t('farmer:medicines.ocrInProgressDesc', 'Reading image pixels with Tesseract.js, detecting veterinary medicine names, strengths, and dosages, then searching the Medical Store database...')}
                 </p>
               </div>
             </div>
@@ -576,8 +575,8 @@ export const FarmerMedicines = () => {
             <div className="p-6 bg-blue-50/80 border border-blue-200 rounded-2xl text-center space-y-3">
               <RefreshCw className="w-8 h-8 text-blue-600 animate-spin mx-auto" />
               <div>
-                <h3 className="font-bold text-blue-950 text-sm">Matching Inventory Catalog</h3>
-                <p className="text-xs text-blue-700 mt-1">Comparing corrected medicine terms with Medical Store inventory...</p>
+                <h3 className="font-bold text-blue-950 text-sm">{t('farmer:medicines.matchingTitle', 'Matching Inventory Catalog')}</h3>
+                <p className="text-xs text-blue-700 mt-1">{t('farmer:medicines.matchingDesc', 'Comparing corrected medicine terms with Medical Store inventory...')}</p>
               </div>
             </div>
           )}
@@ -587,12 +586,12 @@ export const FarmerMedicines = () => {
               <div className="flex items-start space-x-3">
                 <AlertCircle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
                 <div className="space-y-1">
-                  <h4 className="font-bold text-amber-950 text-xs">No Legible Text Detected in Image</h4>
+                  <h4 className="font-bold text-amber-950 text-xs">{t('farmer:medicines.noTextTitle', 'No Legible Text Detected in Image')}</h4>
                   <p className="text-xs text-amber-800">
-                    The OCR engine could not identify printed or high-contrast text in this image. This usually happens if the photo is blurry, dark, or has low resolution.
+                    {t('farmer:medicines.noTextDesc', 'The OCR engine could not identify printed or high-contrast text in this image. This usually happens if the photo is blurry, dark, or has low resolution.')}
                   </p>
                   <p className="text-xs text-amber-900 font-semibold pt-1">
-                    You can manually type the prescribed medicine names below to find them in store inventory:
+                    {t('farmer:medicines.noTextHint', 'You can manually type the prescribed medicine names below to find them in store inventory:')}
                   </p>
                 </div>
               </div>
@@ -602,7 +601,7 @@ export const FarmerMedicines = () => {
                   rows={3}
                   value={editedOcrText}
                   onChange={(e) => setEditedOcrText(e.target.value)}
-                  placeholder="Type prescribed medicine names here (e.g. Mastitis Ointment, Vitamin B-Complex Injection, Meloxicam)..."
+                  placeholder={t('farmer:medicines.manualPlaceholder', 'Type prescribed medicine names here (e.g. Mastitis Ointment, Vitamin B-Complex Injection, Meloxicam)...')}
                   className="w-full p-3 bg-white border border-amber-300 rounded-xl text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-500 font-medium"
                 />
                 <button
@@ -612,7 +611,7 @@ export const FarmerMedicines = () => {
                   className="px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs rounded-xl shadow-xs transition flex items-center gap-1.5 disabled:opacity-50"
                 >
                   {rematching ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <Search className="w-3.5 h-3.5" />}
-                  <span>Find Typed Medicines in Store Inventory</span>
+                  <span>{t('farmer:medicines.findTypedBtn', 'Find Typed Medicines in Store Inventory')}</span>
                 </button>
               </div>
             </div>
@@ -626,10 +625,10 @@ export const FarmerMedicines = () => {
                 <div className="flex items-center justify-between border-b border-slate-100 pb-2.5">
                   <h3 className="text-xs font-bold text-slate-800 uppercase tracking-wide flex items-center gap-1.5">
                     <Eye className="w-4 h-4 text-blue-600" />
-                    <span>Section A: Uploaded Prescription Reference</span>
+                    <span>{t('farmer:medicines.sectionATitle', 'Section A: Uploaded Prescription Reference')}</span>
                   </h3>
                   <span className="px-2 py-0.5 bg-emerald-100 text-emerald-800 text-[10px] font-extrabold rounded-md flex items-center">
-                    <CheckCircle2 className="w-3 h-3 mr-1 text-emerald-600" /> Scanned via Pixel OCR
+                    <CheckCircle2 className="w-3 h-3 mr-1 text-emerald-600" /> {t('farmer:medicines.scannedPixelOcr', 'Scanned via Pixel OCR')}
                   </span>
                 </div>
 
@@ -643,22 +642,22 @@ export const FarmerMedicines = () => {
                   )}
                   <div className="space-y-1 text-xs text-slate-600 w-full">
                     <p className="font-bold text-slate-900">
-                      Original File: <span className="font-mono text-blue-700">{fileName}</span>
+                      {t('farmer:medicines.originalFile', 'Original File:')} <span className="font-mono text-blue-700">{fileName}</span>
                     </p>
                     <p className="text-[11px] text-slate-500 italic">
-                      Notice: Filename is for user reference only. Detection is strictly driven by image pixels.
+                      {t('farmer:medicines.pixelNotice', 'Notice: Filename is for user reference only. Detection is strictly driven by image pixels.')}
                     </p>
                     <div className="flex flex-wrap gap-2 pt-1">
                       <span className="px-2 py-0.5 bg-slate-100 text-slate-700 text-[10px] font-medium rounded">
-                        Size: {fileSize}
+                        {fileSize}
                       </span>
                       {ocrConfidence > 0 && (
                         <span className="px-2 py-0.5 bg-blue-50 text-blue-700 text-[10px] font-semibold rounded">
-                          OCR Confidence: {Math.round(ocrConfidence)}%
+                          OCR: {Math.round(ocrConfidence)}%
                         </span>
                       )}
                       <span className="px-2 py-0.5 bg-purple-50 text-purple-700 text-[10px] font-semibold rounded">
-                        Engine: Tesseract.js (eng+mar)
+                        Tesseract.js (eng+mar)
                       </span>
                     </div>
                   </div>
@@ -671,7 +670,7 @@ export const FarmerMedicines = () => {
                   <div className="flex items-center space-x-1.5">
                     <FileText className="w-4 h-4 text-blue-600" />
                     <h3 className="text-xs font-bold text-slate-800 uppercase tracking-wide">
-                      Section B: Extracted Text from Prescription Pixels
+                      {t('farmer:medicines.sectionBTitle', 'Section B: Extracted Text from Prescription Pixels')}
                     </h3>
                   </div>
                   <button
@@ -683,7 +682,7 @@ export const FarmerMedicines = () => {
                     className="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold rounded-lg transition flex items-center gap-1"
                   >
                     <Edit3 className="w-3 h-3 text-slate-600" />
-                    <span>{isEditingOcr ? 'Cancel Editing' : 'Edit / Correct OCR Text'}</span>
+                    <span>{isEditingOcr ? t('farmer:medicines.cancelEdit', 'Cancel Editing') : t('farmer:medicines.editOcrText', 'Edit / Correct OCR Text')}</span>
                   </button>
                 </div>
 

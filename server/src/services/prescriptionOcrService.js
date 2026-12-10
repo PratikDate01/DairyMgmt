@@ -9,13 +9,13 @@ export const validateImageBuffer = (buffer) => {
     throw new Error('Invalid file data: buffer is missing or empty.');
   }
 
-  // Enforce size boundaries: minimum 16 bytes, maximum 25 MB
+  // Enforce size boundaries: minimum 16 bytes, maximum 50 MB
   if (buffer.length < 16) {
     throw new Error('Image file is empty or too small to be a valid prescription image.');
   }
-  const MAX_SIZE_BYTES = 25 * 1024 * 1024; // 25 MB
+  const MAX_SIZE_BYTES = 50 * 1024 * 1024; // 50 MB
   if (buffer.length > MAX_SIZE_BYTES) {
-    throw new Error('Image exceeds 25 MB limit. Please upload an optimized image.');
+    throw new Error('Maximum image size is 50 MB. Please upload an optimized image.');
   }
 
   // Validate magic bytes
