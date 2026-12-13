@@ -5,7 +5,7 @@ import { useAuth } from '../../context/AuthContext';
 import { diseaseScanService } from '../../services/diseaseScanService';
 import { cattleService } from '../../services/cattleService';
 import { uploadService, validateImageFile, formatFileSize, resolveImageUrl } from '../../services/uploadService';
-import { getStatusLabel, getGenderLabel } from '../../i18n/statusMap';
+import { getStatusLabel, getGenderLabel, getSymptomOptionLabel } from '../../i18n/statusMap';
 import { VeterinarianRecommendations } from '../../components/farmer/VeterinarianRecommendations';
 import { BackButton } from '../../components/common/BackButton';
 import {
@@ -527,7 +527,7 @@ export const AIDiseaseScanner = () => {
                       className="w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded-lg text-xs text-slate-900"
                     >
                       {field.opts.map((opt) => (
-                        <option key={opt} value={opt}>{opt}</option>
+                        <option key={opt} value={opt}>{getSymptomOptionLabel(opt, t)}</option>
                       ))}
                     </select>
                   </div>

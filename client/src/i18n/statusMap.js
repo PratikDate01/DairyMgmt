@@ -349,4 +349,87 @@ export const getDiseaseLabel = (disease, t) => {
   return disease;
 };
 
+/**
+ * Returns localized label for Fodder Marketplace category values (keeping backend enum untouched)
+ */
+export const getFodderCategoryLabel = (category, t) => {
+  if (!category || typeof category !== 'string') return '';
+  const slug = category.trim().toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
+  const key = `common:fodderCategories.${slug}`;
+  const translate = resolveTranslateFn(t);
+  if (translate) {
+    try {
+      const translated = translate(key);
+      if (translated && translated !== key && translated !== `fodderCategories.${slug}`) {
+        return translated;
+      }
+    } catch {
+      // Fallback below
+    }
+  }
+  return category;
+};
+
+/**
+ * Returns localized label for Medicine category values
+ */
+export const getMedicineCategoryLabel = (category, t) => {
+  if (!category || typeof category !== 'string') return '';
+  const slug = category.trim().toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
+  const key = `common:medicineCategories.${slug}`;
+  const translate = resolveTranslateFn(t);
+  if (translate) {
+    try {
+      const translated = translate(key);
+      if (translated && translated !== key && translated !== `medicineCategories.${slug}`) {
+        return translated;
+      }
+    } catch {
+      // Fallback below
+    }
+  }
+  return category;
+};
+
+/**
+ * Returns localized label for quantity/dosage units
+ */
+export const getUnitLabel = (unit, t) => {
+  if (!unit || typeof unit !== 'string') return '';
+  const slug = unit.trim().toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
+  const key = `common:units.${slug}`;
+  const translate = resolveTranslateFn(t);
+  if (translate) {
+    try {
+      const translated = translate(key);
+      if (translated && translated !== key && translated !== `units.${slug}`) {
+        return translated;
+      }
+    } catch {
+      // Fallback below
+    }
+  }
+  return unit;
+};
+
+/**
+ * Returns localized label for structured symptom dropdown options
+ */
+export const getSymptomOptionLabel = (option, t) => {
+  if (!option || typeof option !== 'string') return '';
+  const key = `common:symptomOptions.${option}`;
+  const translate = resolveTranslateFn(t);
+  if (translate) {
+    try {
+      const translated = translate(key);
+      if (translated && translated !== key && translated !== `symptomOptions.${option}`) {
+        return translated;
+      }
+    } catch {
+      // Fallback below
+    }
+  }
+  return option;
+};
+
 

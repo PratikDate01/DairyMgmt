@@ -211,7 +211,21 @@
     "descriptionPlaceholder": "Describe quality, moisture content, feeding suitability for cows/buffaloes...",
     "villagePlaceholder": "e.g. Rampur Village",
     "cityPlaceholder": "e.g. Anand",
-    "phonePlaceholder": "e.g. +91 9876543210"
+    "phonePlaceholder": "e.g. +91 9876543210",
+    "titleRequired": "Please enter a listing title.",
+    "descRequired": "Please enter a description for your fodder.",
+    "priceInvalid": "Please enter a valid price greater than 0.",
+    "quantityInvalid": "Please enter a valid quantity greater than 0.",
+    "customTypeRequired": "Please specify the custom fodder type.",
+    "areaRequired": "Please enter your village or area.",
+    "phoneRequired": "Please enter a contact phone number.",
+    "updateSuccess": "Listing updated successfully!",
+    "createSuccess": "Listing published successfully!",
+    "statusUpdated": "Listing marked as {{status}}.",
+    "deleteConfirm": "Are you sure you want to permanently delete this fodder listing?",
+    "deleteSuccess": "Listing deleted successfully.",
+    "cancelRequestConfirm": "Are you sure you want to cancel this pending request?",
+    "cancelRequestSuccess": "Request cancelled successfully."
   },
   "milk": {
     "title": "My Milk Collections",

@@ -75,24 +75,22 @@ The application strictly defines five distinct user roles stored in the `User` M
 │ 🟢 Fully Implemented              │ 🟡 Basic / Student Project Scope   │
 │  - 5-Role RBAC Authorization      │  - REST-based Timeout Escalation   │
 │  - Single-Email Multi-Role Auth   │    (No background cron/Redis queue)│
-│  - Phone/Email OTP Authentication │  - Brevo Email Delivery Fallback   │
+│  - Email OTP & Google Sign-In     │  - Brevo Email Delivery Fallback   │
 │  - SHA-256 Hashing & Timing-Safe  │    (Dev console fallback if no key)│
-│  - Farmer-Dairy Connections       │  - Admin User Management Summary   │
-│  - Milk Collection (Cow & Buffalo)│ 🔴 Not Implemented / Future Scope  │
-│  - 10-Day Milk & Payment Summary  │  - SMS Gateway Integration (Twilio)│
-│    (Authoritative Billing Cycles) │  - Real-time WebSockets / Push     │
-│  - Refined Dairy & Farmer Consoles│  - Online Payment Gateway (Razorpay│
-│  - Cattle Profile Management      │  - PDF Export / Invoice Printing   │
-│  - Veterinary Medicine Catalog    │  - Video Consultation Call         │
-│  - Prescription Filter & Stock    │                                    │
-│  - Medicine Request Workflow      │                                    │
-│  - AI Disease Scanner (Cow/Bull)  │                                    │
+│  - Farmer-Dairy Connections       │  - Unresolved CSV License          │
+│  - Milk Collection (Cow & Buffalo)│    (Prototype/academic use only)   │
+│  - 10-Day Milk & Payment Summary  │ 🔴 Not Implemented / Future Scope  │
+│  - Cattle Profile Management      │  - SMS Gateway Integration (Twilio)│
+│  - Prescription OCR (Tesseract.js)│  - Real-time WebSockets / Push     │
+│  - Medicine Inventory & Requests  │  - Online Payment Gateway (Razorpay│
+│  - Fodder Marketplace & Complaints│  - PDF Export / Invoice Printing   │
+│  - AI Disease Scanner (Image +    │  - Video Consultation Call         │
+│    CSV Symptom Screening Model)   │                                    │
 │  - Vet Recommendation Engine (100)│                                    │
-│  - Vet Request Consultation Flow  │                                    │
-│  - Basic Automated Escalation     │                                    │
+│  - Consent-Based Farmer Location  │                                    │
 │  - Vet Clinical Case Workflow (23)│                                    │
-│    (Exam ➔ Rx ➔ Follow-up Physical)│                                   │
-│  - Direct Calling (Doctor/Farmer) │                                    │
+│  - 50 MB GridFS Image Uploads     │                                    │
+│  - Website-Wide EN/MR Localization│                                    │
 │  - Global Back Button Navigation  │                                    │
 └───────────────────────────────────┴────────────────────────────────────┘
 ```
@@ -103,21 +101,23 @@ The application strictly defines five distinct user roles stored in the `User` M
 
 ### FRONTEND TECHNOLOGY STACK
 - **React (v19.2.8):** Declarative UI library using Functional Components and Hooks (`useState`, `useEffect`, `useContext`).
-- **Vite (v8.3.0):** Modern frontend build tool and dev server powering hot module replacement (HMR).
+- **Vite (v8.3.0):** Modern frontend build tool and dev server powering hot module replacement (HMR) and `/api` dev proxying.
 - **React Router DOM (v7.18.4):** Client-side routing library supporting protected routes, role routing, and dynamic navigation.
-- **Tailwind CSS (v4.3.3 via `@tailwindcss/vite`):** Utility-first CSS framework used for styling responsive, modern user interfaces.
+- **Tailwind CSS (v4.3.3 via `@tailwindcss/vite`):** Utility-first CSS framework used for styling responsive, light-theme user interfaces.
+- **i18next & react-i18next:** Website-wide English & Marathi (`en` / `mr`) localization across 9 namespaces (`1,846` synchronized keys) with `localStorage` persistence and Devanagari font stack (`Noto Sans Devanagari`, `Nirmala UI`, `Mangal`).
 - **Lucide React (v1.50.0):** Icon library providing iconography throughout navigation, action buttons, stat cards, and clinical widgets.
-- **Native Fetch API:** Custom service modules (`authService`, `vetRequestService`, `cattleService`, `paymentService`, etc.) wrap native `fetch` requests with Bearer token authentication.
+- **Axios (v1.20.0) & Native Fetch API:** Service modules (`authService`, `uploadService`, `vetRequestService`, `cattleService`, `paymentService`, etc.) supporting multipart 50 MB upload progress and Bearer token authentication.
 
-### BACKEND TECHNOLOGY STACK
-- **Node.js (ES Modules `import/export`):** JavaScript runtime environment.
-- **Express.js (v5.2.1):** Web framework powering RESTful API routes, middleware chains, and JSON body parsing.
-- **MongoDB & Mongoose (v9.10.3):** NoSQL document database and ODM library with schema validation, compound indexes, and TTL indexes.
-- **JSONWebToken (`jsonwebtoken` v9.0.3):** Standard for signing and verifying JWT session tokens carrying `roles` array and `activeRole`.
-- **Crypto (Node.js Native):** Module used for `crypto.randomInt` (OTP generation), `crypto.createHash('sha256')` (OTP hashing), and `crypto.timingSafeEqual` (secure OTP verification).
-- **CORS (v2.8.6):** Cross-Origin Resource Sharing middleware enabling frontend-backend communication across ports.
-- **Dotenv (v18.0.5):** Environment variable manager loading configurations from `.env`.
-- **Brevo API (v3 SMTP Email API):** RESTful HTTP integration for sending transactional OTP verification emails.
+### BACKEND & AI MICROSERVICE TECHNOLOGY STACK
+- **Node.js (v24.15.0, ES Modules):** JavaScript runtime environment.
+- **Express.js (v5.2.1):** Web framework powering RESTful API routes, middleware chains, and JSON/multipart parsing.
+- **MongoDB Atlas, Mongoose (v9.10.3) & GridFS:** NoSQL document database with schema validation, compound/TTL indexes, and `gauseva_images` GridFS bucket for streaming 50 MB images.
+- **Multer & Magic-Byte Validation:** Streaming disk-staged multipart uploads (`50 MB` per-file limit) with JPEG/PNG/WEBP header verification (`imageValidation.js`).
+- **Tesseract.js (v7.0.0):** Bilingual (`eng` + `mar`) OCR engine for veterinary prescription pixel scanning.
+- **Google Auth Library (`google-auth-library`) & `jsonwebtoken` (v9.0.3):** Google Sign-In verification and JWT session tokens carrying `roles` and `activeRole`.
+- **Crypto (Node.js Native):** `crypto.randomInt`, `crypto.createHash('sha256')`, and `crypto.timingSafeEqual` for secure OTP verification.
+- **Brevo API (v3 SMTP Email API):** Transactional OTP verification emails.
+- **Python 3.13, FastAPI, scikit-learn & PyTorch (`ai_service/`):** Microservice exposing `/predict` (PyTorch CNN image screening), `/predict-tabular` (`LogisticRegression` CSV symptom model `gauseva-tabular-logreg-v2.0`), `/health`, and `/model-info`.
 
 ---
 
@@ -126,36 +126,52 @@ The application strictly defines five distinct user roles stored in the `User` M
 ```
 DairyMedicalManagement/
 │
+├── ai_service/                          # FastAPI + PyTorch + scikit-learn AI Microservice
+│   ├── app.py                           # /predict, /predict-tabular, /health, /model-info
+│   ├── requirements.txt
+│   └── models/                          # Saved tabular model (.joblib)
+│
+├── dataset/                             # Cattle-Health Datasets, Scripts & Metadata
+│   ├── cattle_health_dataset.csv        # 448 deduplicated symptom records across 26 classes
+│   ├── README.md                        # Dataset provenance, licenses & training instructions
+│   ├── metadata/                        # Manifest, validation, conflict & evaluation reports
+│   └── scripts/                         # build_csv_dataset, validate_csv_dataset, train_tabular_model, etc.
+│
 ├── client/                              # React Frontend Application
-│   ├── public/                          # Static assets
+│   ├── public/                          # Static assets (favicon.svg)
+│   ├── test/                            # Client unit & localization tests (22 tests)
 │   ├── src/                             # Source code
 │   │   ├── components/                  # Reusable UI & Layout Components
-│   │   │   ├── common/                  # Atomic UI components (EmptyState, PageHeader, SectionCard, StatCard)
-│   │   │   ├── farmer/                  # Farmer components (VeterinarianRecommendations.jsx)
-│   │   │   ├── layout/                  # Structural Shell Components (DashboardLayout, Header, MobileNavigation, Sidebar)
-│   │   │   ├── LoginPage.jsx            # OTP Login, Multi-Role Selection & Registration
+│   │   │   ├── common/                  # BackButton, LanguageSwitcher, LocationPicker, LocationDisplayCard, StatCard, etc.
+│   │   │   ├── farmer/                  # VeterinarianRecommendations, FarmerCaseDetailModal, PrescriptionProcurementModal
+│   │   │   ├── veterinarian/            # ClinicalWorkspaceModal
+│   │   │   ├── layout/                  # DashboardLayout, Header, MobileNavigation, Sidebar
+│   │   │   ├── LoginPage.jsx            # OTP Login, Google Sign-In, Multi-Role Selection & Registration
 │   │   │   ├── ProtectedRoute.jsx       # Auth guard wrapper
 │   │   │   └── RoleRoute.jsx            # Role authorization guard wrapper
 │   │   ├── context/                     # Global State Management (AuthContext.jsx)
+│   │   ├── i18n/                        # i18next config, statusMap.js, EN & MR locale JSONs (9 namespaces)
 │   │   ├── pages/                       # Application Views / Pages
 │   │   │   ├── admin/                   # Admin Role Pages (Reports.jsx)
-│   │   │   ├── dairy/                   # Dairy Owner Role Pages (ConnectedFarmers, MilkCollection, Payments, Reports)
+│   │   │   ├── common/                  # Shared Pages (Complaints.jsx)
+│   │   │   ├── dairy/                   # Dairy Owner Pages (ConnectedFarmers, MilkCollection, Payments, Reports)
 │   │   │   ├── dashboards/              # Role Dashboards (Admin, DairyOwner, Farmer, MedicalProvider, Veterinarian)
-│   │   │   ├── farmer/                  # Farmer Role Pages
-│   │   │   │   ├── AIDiseaseScanner.jsx # AI photo analysis & vet recommendation trigger
-│   │   │   │   ├── CattleManagement.jsx # Cattle profile CRUD management
+│   │   │   ├── farmer/                  # Farmer Pages
+│   │   │   │   ├── AIDiseaseScanner.jsx # Image & CSV symptom-based screening + vet recommendations
+│   │   │   │   ├── MyCattle.jsx         # Cattle profile CRUD management (50 MB photo upload)
 │   │   │   │   ├── FarmerVetRequests.jsx# Consultation tracker, referral badge & escalation history
-│   │   │   │   ├── ScanHistory.jsx      # Disease screening history & vet review logs
+│   │   │   │   ├── ScanHistory.jsx      # Disease screening history (image + symptom modes)
 │   │   │   │   ├── DairyConnections.jsx # Dairy connection manager
+│   │   │   │   ├── FodderMarketplace.jsx# Farmer-to-farmer fodder listings (50 MB photo upload)
 │   │   │   │   ├── MedicineRequests.jsx # Medicine order tracker
-│   │   │   │   ├── Medicines.jsx        # Veterinary medicine catalog
+│   │   │   │   ├── Medicines.jsx        # Veterinary medicine catalog & 50 MB Prescription OCR
 │   │   │   │   ├── MilkCollections.jsx  # Milk logs
 │   │   │   │   ├── Payments.jsx         # Payment receipts
 │   │   │   │   └── Reports.jsx          # Personal analytics
 │   │   │   ├── medical/                 # Medical Provider Pages (Inventory.jsx, MedicineRequests.jsx)
 │   │   │   ├── veterinarian/            # Veterinarian Pages (PendingCases.jsx, CaseDetailModal.jsx)
 │   │   │   └── DashboardRedirect.jsx    # Smart router redirecting to active role dashboard
-│   │   ├── services/                    # API Service Wrappers
+│   │   ├── services/                    # API Service Wrappers (incl. uploadService.js)
 │   │   │   ├── authService.js           # Multi-role authentication & OTP API
 │   │   │   ├── cattleService.js         # Cattle CRUD API
 │   │   │   ├── diseaseScanService.js    # AI scan & vet recommendation API
@@ -841,8 +857,14 @@ All buttons declare explicit `type="button"` preventing accidental form submissi
 - **Updated Upload Flows**: Applied across `AIDiseaseScanner.jsx`, `FodderMarketplace.jsx`, `MyCattle.jsx`, and `Medicines.jsx` (`FormData` OCR up to 50 MB).
 
 ### 4. Website-Wide English & Marathi Localization
-- **Synchronized Resources**: 1,846 keys across all 9 English and 9 Marathi namespaces (`0` missing keys, `0` empty Marathi values), Devanagari font stack (`Noto Sans Devanagari`, `Nirmala UI`, `Mangal`), and automated verification in `client/test/localization.test.js`.
-- **Current Verification Counts**: Server suite `32/32` passing (`npm test`), Client suite `22/22` passing (`npm test`), Client production build (`vite build`) succeeding.
+- **Synchronized Resources**: 1,846 keys across all 9 English and 9 Marathi namespaces (`0` missing keys, `0` empty Marathi values), Devanagari font stack (`Noto Sans Devanagari`, `Nirmala UI`, `Mangal`), and automated verification in `client/test/localization.test.js` (see `phase33_website_wide_localization_report.md`).
+
+### 5. Project Cleanup & Current Verification Status
+- **Cleanup (`project_cleanup_audit.md`)**: Audited 231 non-`node_modules` files (`0` unreferenced source files in `client/src/` or `server/src/`, `0` unused npm dependencies) and removed 16 unused/temporary files (`client/src/assets/hero.png`, 14 legacy `server/scratch/` scripts, and `ai_service/__pycache__`).
+- **Server Test Suite (`cd server; npm test`)**: **32 passed, 0 failed** (`datasetAndAi.test.js`, `imageUpload50mb.test.js`, `locationSharing.test.js`, `prescriptionOcr.test.js`, `regression.test.js`).
+- **Client Test Suite (`cd client; npm test`)**: **22 passed, 0 failed** (`localization.test.js`, `backButton.test.js`, `statusMap.test.js`).
+- **Client Production Build (`cd client; npm run build`)**: **Succeeded** (`vite build`, 2,060 modules transformed, 2.10s).
+- **AI Service (`py_compile` + FastAPI `TestClient`)**: **Passed** (`/health`, `/model-info`, `/predict-tabular`, `/predict`).
 
 
 

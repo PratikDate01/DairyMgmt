@@ -328,5 +328,52 @@
     "quantity": "प्रमाण",
     "status": "स्थिती",
     "totalPrice": "एकूण रक्कम"
+  },
+  "fodderCategories": {
+    "all": "सर्व",
+    "green_fodder": "हिरवा चारा",
+    "dry_fodder": "सुका चारा",
+    "maize_fodder": "मका चारा",
+    "hay": "वाळलेला गवताचा चारा",
+    "silage": "मुरवलेला चारा",
+    "grass": "गवत",
+    "crop_residue": "पिकांचे अवशेष",
+    "other": "इतर"
+  },
+  "medicineCategories": {
+    "antibiotic": "प्रतिजैविक (अँटिबायोटिक)",
+    "supplement": "पूरक आहार / सप्लिमेंट",
+    "dewormer": "जंतनाशक",
+    "antiseptic": "जंतुनाशक (अँटिसेप्टिक)",
+    "vaccine": "लस",
+    "pain_relief": "वेदनाशामक",
+    "vitamin": "जीवनसत्व (व्हिटॅमिन)",
+    "other": "इतर"
+  },
+  "units": {
+    "kg": "किलो",
+    "quintal": "क्विंटल",
+    "ton": "टन",
+    "bundle": "पेंडी",
+    "bag": "पिशवी / गोणी",
+    "acre": "एकर",
+    "tablet": "गोळी",
+    "capsule": "कॅप्सूल",
+    "syrup": "सिरप / द्रव",
+    "injection": "इंजेक्शन",
+    "cream": "क्रीम",
+    "ointment": "मलम",
+    "drops": "थेंब",
+    "powder": "पावडर",
+    "other": "इतर"
+  },
+  "symptomOptions": {
+    "Unknown": "माहित नाही",
+    "Normal": "सामान्य",
+    "Reduced": "कमी झाले",
+    "Absent": "नाही",
+    "Present": "आहे",
+    "Excessive": "जास्त",
+    "Not Applicable": "लागू नाही"
   }
 }

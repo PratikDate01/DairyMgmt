@@ -71,16 +71,16 @@ export default function FarmerMedicineRequests() {
   }, [statusFilter, currentPage, token]);
 
   const handleCancel = async (requestId) => {
-    if (!window.confirm('Are you sure you want to cancel this pending request?')) return;
+    if (!window.confirm(t('farmer:fodder.cancelRequestConfirm', 'Are you sure you want to cancel this pending request?'))) return;
     try {
       setCancellingId(requestId);
       const res = await cancelMedicineRequest(requestId, 'Cancelled by farmer', token);
       if (res.success) {
-        setSuccessMsg('Request cancelled successfully.');
+        setSuccessMsg(t('farmer:fodder.cancelRequestSuccess', 'Request cancelled successfully.'));
         fetchRequests();
       }
     } catch (err) {
-      setError(err.response?.data?.message || 'Failed to cancel request');
+      setError(err.response?.data?.message || t('common:error.actionFailed', 'Failed to cancel request'));
     } finally {
       setCancellingId(null);
     }

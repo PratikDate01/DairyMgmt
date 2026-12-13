@@ -443,7 +443,7 @@ export default function MedicalMedicineRequests() {
 
                         <td className="p-4">
                           <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border ${badge.bg} ${badge.text} ${badge.border}`}>
-                            {badge.label}
+                            {getStatusLabel(req.status, t)}
                           </span>
                         </td>
 

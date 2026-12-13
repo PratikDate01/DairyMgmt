@@ -211,7 +211,21 @@
     "descriptionPlaceholder": "गुणवत्ता, ओलाव्याचे प्रमाण, गायी/म्हशींसाठी उपयुक्तता वर्णन करा...",
     "villagePlaceholder": "उदा. रामपूर गाव",
     "cityPlaceholder": "उदा. आनंद",
-    "phonePlaceholder": "उदा. +९१ ९८७६५४३२१०"
+    "phonePlaceholder": "उदा. +९१ ९८७६५४३२१०",
+    "titleRequired": "कृपया चाऱ्याचे शीर्षक भरा.",
+    "descRequired": "कृपया चाऱ्याचे वर्णन भरा.",
+    "priceInvalid": "कृपया ० पेक्षा जास्त वैध किंमत भरा.",
+    "quantityInvalid": "कृपया ० पेक्षा जास्त वैध प्रमाण भरा.",
+    "customTypeRequired": "कृपया चाऱ्याचा इतर प्रकार नमूद करा.",
+    "areaRequired": "कृपया आपले गाव किंवा परिसर भरा.",
+    "phoneRequired": "कृपया संपर्क क्रमांक भरा.",
+    "updateSuccess": "नोंद यशस्वीरीत्या अद्ययावत झाली!",
+    "createSuccess": "चारा विक्री नोंद यशस्वीरीत्या प्रसिद्ध झाली!",
+    "statusUpdated": "नोंद स्थिती अद्ययावत झाली.",
+    "deleteConfirm": "तुम्हाला ही चारा विक्री नोंद कायमची हटवायची आहे का?",
+    "deleteSuccess": "नोंद यशस्वीरीत्या हटवली.",
+    "cancelRequestConfirm": "तुम्हाला ही प्रलंबित विनंती रद्द करायची आहे का?",
+    "cancelRequestSuccess": "विनंती यशस्वीरीत्या रद्द केली."
   },
   "milk": {
     "title": "माझे दूध संकलन",

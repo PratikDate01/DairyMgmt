@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { getStatusLabel } from '../../i18n/statusMap';
+import { getStatusLabel, getFodderCategoryLabel, getUnitLabel } from '../../i18n/statusMap';
 import { useAuth } from '../../context/AuthContext';
 import { fodderListingService } from '../../services/fodderListingService';
 import { uploadService, validateImageFile, formatFileSize, resolveImageUrl } from '../../services/uploadService';
@@ -203,23 +203,23 @@ export const FodderMarketplace = () => {
 
     // Field Validations
     if (!formData.title.trim()) {
-      setFormError('Please enter a listing title.');
+      setFormError(t('farmer:fodder.titleRequired', 'Please enter a listing title.'));
       return;
     }
     if (!formData.description.trim()) {
-      setFormError('Please enter a description for your fodder.');
+      setFormError(t('farmer:fodder.descRequired', 'Please enter a description for your fodder.'));
       return;
     }
     if (!formData.price || Number(formData.price) <= 0) {
-      setFormError('Please enter a valid price greater than 0.');
+      setFormError(t('farmer:fodder.priceInvalid', 'Please enter a valid price greater than 0.'));
       return;
     }
     if (!formData.quantity || Number(formData.quantity) <= 0) {
-      setFormError('Please enter a valid quantity greater than 0.');
+      setFormError(t('farmer:fodder.quantityInvalid', 'Please enter a valid quantity greater than 0.'));
       return;
     }
     if (!formData.locationArea.trim() || !formData.locationCity.trim()) {
-      setFormError('Please enter both village/area and city/town location details.');
+      setFormError(t('farmer:fodder.areaRequired', 'Please enter both village/area and city/town location details.'));
       return;
     }
 
@@ -247,10 +247,10 @@ export const FodderMarketplace = () => {
 
       if (editingListing) {
         await fodderListingService.updateListing(token, editingListing._id, payload);
-        setSuccessMsg('Fodder listing updated successfully!');
+        setSuccessMsg(t('farmer:fodder.updateSuccess', 'Fodder listing updated successfully!'));
       } else {
         await fodderListingService.createListing(token, payload);
-        setSuccessMsg('Fodder listing published successfully!');
+        setSuccessMsg(t('farmer:fodder.createSuccess', 'Fodder listing published successfully!'));
       }
 
       setIsCreateModalOpen(false);
@@ -258,7 +258,7 @@ export const FodderMarketplace = () => {
       setTimeout(() => setSuccessMsg(''), 4000);
     } catch (err) {
       console.error('Failed to submit listing:', err);
-      setFormError(err.message || 'Failed to save fodder listing. Please check inputs.');
+      setFormError(err.message || t('common:error.saveFailed', 'Failed to save fodder listing. Please check inputs.'));
     } finally {
       setSubmitting(false);
     }
@@ -268,26 +268,26 @@ export const FodderMarketplace = () => {
   const handleStatusChange = async (listingId, newStatus) => {
     try {
       await fodderListingService.updateListing(token, listingId, { status: newStatus });
-      setSuccessMsg(`Listing status marked as ${newStatus.toUpperCase()}`);
+      setSuccessMsg(t('farmer:fodder.statusUpdated', { status: getStatusLabel(newStatus, t), defaultValue: `Listing status marked as ${newStatus.toUpperCase()}` }));
       loadListings();
       setTimeout(() => setSuccessMsg(''), 4000);
     } catch (err) {
-      alert(err.message || 'Failed to update listing status');
+      alert(err.message || t('common:error.actionFailed', 'Failed to update listing status'));
     }
   };
 
   // Delete Listing Handler
   const handleDeleteListing = async (listingId) => {
-    if (!window.confirm('Are you sure you want to delete this fodder listing? This action cannot be undone.')) {
+    if (!window.confirm(t('farmer:fodder.deleteConfirm', 'Are you sure you want to delete this fodder listing? This action cannot be undone.'))) {
       return;
     }
     try {
       await fodderListingService.deleteListing(token, listingId);
-      setSuccessMsg('Fodder listing deleted successfully.');
+      setSuccessMsg(t('farmer:fodder.deleteSuccess', 'Fodder listing deleted successfully.'));
       loadListings();
       setTimeout(() => setSuccessMsg(''), 4000);
     } catch (err) {
-      alert(err.message || 'Failed to delete listing');
+      alert(err.message || t('common:error.actionFailed', 'Failed to delete listing'));
     }
   };
 
@@ -404,7 +404,7 @@ export const FodderMarketplace = () => {
                       : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                   }`}
                 >
-                  {type}
+                  {getFodderCategoryLabel(type, t)}
                 </button>
               ))}
             </div>
@@ -434,7 +434,7 @@ export const FodderMarketplace = () => {
                     <div className="relative h-44 bg-slate-100 overflow-hidden">
                       {listing.imageUrl ? (
                         <img
-                          src={listing.imageUrl}
+                          src={resolveImageUrl(listing.imageUrl)}
                           alt={listing.title}
                           className="w-full h-full object-cover group-hover:scale-105 transition duration-300"
                         />
@@ -446,11 +446,11 @@ export const FodderMarketplace = () => {
                       )}
 
                       <span className="absolute top-3 left-3 px-2.5 py-1 bg-white/90 backdrop-blur-md text-slate-800 border border-white/50 text-[10px] font-extrabold rounded-lg shadow-xs">
-                        {listing.fodderType === 'Other' && listing.customFodderType ? listing.customFodderType : listing.fodderType}
+                        {listing.fodderType === 'Other' && listing.customFodderType ? listing.customFodderType : getFodderCategoryLabel(listing.fodderType, t)}
                       </span>
 
                       <span className="absolute top-3 right-3 px-2.5 py-1 bg-emerald-600 text-white font-mono font-bold text-xs rounded-lg shadow-xs">
-                        ₹{listing.price} <span className="text-[10px] font-sans font-normal">/ {listing.quantityUnit}</span>
+                        ₹{listing.price} <span className="text-[10px] font-sans font-normal">/ {getUnitLabel(listing.quantityUnit, t)}</span>
                       </span>
                     </div>
 
@@ -550,7 +550,7 @@ export const FodderMarketplace = () => {
                         <div className="min-w-0 pr-2">
                           <h4 className="font-bold text-slate-900 text-sm truncate">{listing.title}</h4>
                           <span className="text-[10px] font-bold text-emerald-700 uppercase tracking-wider block">
-                            {listing.fodderType}
+                            {listing.fodderType === 'Other' && listing.customFodderType ? listing.customFodderType : getFodderCategoryLabel(listing.fodderType, t)}
                           </span>
                         </div>
 
@@ -564,7 +564,7 @@ export const FodderMarketplace = () => {
                               : 'bg-slate-200 text-slate-700'
                           }`}
                         >
-                          {listing.status}
+                          {getStatusLabel(listing.status, t)}
                         </span>
                       </div>
 
@@ -573,11 +573,11 @@ export const FodderMarketplace = () => {
                       <div className="p-2.5 bg-white rounded-xl border border-slate-200 flex justify-between text-xs font-mono">
                         <div>
                           <span className="text-[10px] text-slate-400 font-sans block">{t('common:labels.price', 'Price')}</span>
-                          <span className="font-bold text-emerald-700">₹{listing.price} / {listing.quantityUnit}</span>
+                          <span className="font-bold text-emerald-700">₹{listing.price} / {getUnitLabel(listing.quantityUnit, t)}</span>
                         </div>
                         <div className="text-right">
                           <span className="text-[10px] text-slate-400 font-sans block">{t('common:labels.quantity', 'Quantity')}</span>
-                          <span className="font-bold text-slate-800">{listing.quantity} {listing.quantityUnit}s</span>
+                          <span className="font-bold text-slate-800">{listing.quantity} {getUnitLabel(listing.quantityUnit, t)}</span>
                         </div>
                       </div>
                     </div>
@@ -734,9 +734,9 @@ export const FodderMarketplace = () => {
                     onChange={(e) => setFormData({ ...formData, fodderType: e.target.value })}
                     className="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500 font-semibold"
                   >
-                    {FODDER_TYPES.filter((t) => t !== 'All').map((type) => (
+                    {FODDER_TYPES.filter((typeItem) => typeItem !== 'All').map((type) => (
                       <option key={type} value={type}>
-                        {type}
+                        {getFodderCategoryLabel(type, t)}
                       </option>
                     ))}
                   </select>
@@ -905,7 +905,7 @@ export const FodderMarketplace = () => {
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <div>
                 <span className="px-2.5 py-0.5 bg-emerald-100 text-emerald-800 font-extrabold text-[10px] rounded-full uppercase tracking-wider">
-                  {selectedDetailListing.fodderType}
+                  {selectedDetailListing.fodderType === 'Other' && selectedDetailListing.customFodderType ? selectedDetailListing.customFodderType : getFodderCategoryLabel(selectedDetailListing.fodderType, t)}
                 </span>
                 <h3 className="text-lg font-bold text-slate-900 mt-1">{selectedDetailListing.title}</h3>
               </div>
@@ -921,7 +921,7 @@ export const FodderMarketplace = () => {
             <div className="h-56 bg-slate-100 rounded-2xl overflow-hidden border border-slate-200 flex items-center justify-center">
               {selectedDetailListing.imageUrl ? (
                 <img
-                  src={selectedDetailListing.imageUrl}
+                  src={resolveImageUrl(selectedDetailListing.imageUrl)}
                   alt={selectedDetailListing.title}
                   className="w-full h-full object-cover"
                 />
@@ -938,13 +938,13 @@ export const FodderMarketplace = () => {
               <div>
                 <span className="text-[10px] font-bold text-slate-400 uppercase block">{t('common:labels.price', 'Price')}</span>
                 <span className="font-bold text-emerald-700 text-base font-mono">
-                  ₹{selectedDetailListing.price} / {selectedDetailListing.quantityUnit}
+                  ₹{selectedDetailListing.price} / {getUnitLabel(selectedDetailListing.quantityUnit, t)}
                 </span>
               </div>
               <div>
                 <span className="text-[10px] font-bold text-slate-400 uppercase block">{t('farmer:fodder.availableStock', 'Available Stock')}</span>
                 <span className="font-bold text-slate-800 text-sm">
-                  {selectedDetailListing.quantity} {selectedDetailListing.quantityUnit}s
+                  {selectedDetailListing.quantity} {getUnitLabel(selectedDetailListing.quantityUnit, t)}
                 </span>
               </div>
               <div>

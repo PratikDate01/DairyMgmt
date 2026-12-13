@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../context/AuthContext';
 import { medicineService } from '../../services/medicineService';
-import { getStatusLabel } from '../../i18n/statusMap';
+import { getStatusLabel, getMedicineCategoryLabel, getUnitLabel } from '../../i18n/statusMap';
 import { PageHeader } from '../../components/common/PageHeader';
 import { SectionCard } from '../../components/common/SectionCard';
 import { StatCard } from '../../components/common/StatCard';
@@ -421,7 +421,7 @@ export const Inventory = () => {
             >
               <option value="">{t('medicalProvider:inventory.allCategories', 'All Categories')}</option>
               {CATEGORY_OPTIONS.map((c) => (
-                <option key={c} value={c}>{c}</option>
+                <option key={c} value={c}>{getMedicineCategoryLabel(c, t)}</option>
               ))}
             </select>
           </div>
@@ -537,7 +537,7 @@ export const Inventory = () => {
                         </td>
                         <td className="py-3 px-4">
                           <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-blue-50 text-blue-700 border border-blue-100">
-                            {m.category}
+                            {getMedicineCategoryLabel(m.category, t)}
                           </span>
                         </td>
                         <td className="py-3 px-4 text-right font-mono font-bold text-emerald-700">
@@ -555,7 +555,7 @@ export const Inventory = () => {
                           </div>
                         </td>
                         <td className="py-3 px-4 text-center capitalize font-mono text-[11px] text-slate-500">
-                          {m.unit}
+                          {getUnitLabel(m.unit, t)}
                         </td>
                         <td className="py-3 px-4 text-center">
                           <button
@@ -623,19 +623,19 @@ export const Inventory = () => {
                       <h4 className="font-bold text-slate-900 text-sm">{m.name}</h4>
                       {m.genericName && <p className="text-[11px] text-slate-400 italic">{m.genericName}</p>}
                       <span className="inline-block mt-1 px-2 py-0.5 bg-blue-50 text-blue-700 text-[10px] font-semibold rounded">
-                        {m.category}
+                        {getMedicineCategoryLabel(m.category, t)}
                       </span>
                     </div>
                     <div className="text-right font-mono">
                       <div className="font-bold text-emerald-700 text-sm">₹{m.price?.toFixed(2)}</div>
-                      <div className="text-[10px] text-slate-500">per {m.unit}</div>
+                      <div className="text-[10px] text-slate-500">/ {getUnitLabel(m.unit, t)}</div>
                     </div>
                   </div>
 
                   <div className="flex items-center justify-between py-2 border-y border-slate-200 font-mono">
                     <div>
                       <span className="text-slate-500 block text-[10px] uppercase font-sans">{t('medicalProvider:inventory.stockQuantity', 'Stock Quantity')}</span>
-                      <span className="font-bold text-slate-900">{m.stockQuantity} {m.unit}s</span>
+                      <span className="font-bold text-slate-900">{m.stockQuantity} {getUnitLabel(m.unit, t)}</span>
                     </div>
                     <div>
                       {m.stockQuantity === 0 && <span className="px-2 py-0.5 bg-red-100 text-red-800 text-[10px] font-bold rounded">{t('medicalProvider:inventory.outOfStockBadge', 'OUT OF STOCK')}</span>}
@@ -741,7 +741,7 @@ export const Inventory = () => {
                     required
                   >
                     {CATEGORY_OPTIONS.map((c) => (
-                      <option key={c} value={c}>{c}</option>
+                      <option key={c} value={c}>{getMedicineCategoryLabel(c, t)}</option>
                     ))}
                   </select>
                 </div>
@@ -768,7 +768,7 @@ export const Inventory = () => {
                     className="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-slate-800 font-medium outline-none focus:ring-2 focus:ring-blue-500"
                   >
                     {UNIT_OPTIONS.map((u) => (
-                      <option key={u} value={u} className="capitalize">{u}</option>
+                      <option key={u} value={u} className="capitalize">{getUnitLabel(u, t)}</option>
                     ))}
                   </select>
                 </div>

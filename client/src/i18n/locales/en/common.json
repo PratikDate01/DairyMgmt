@@ -328,5 +328,52 @@
     "quantity": "Quantity",
     "status": "Status",
     "totalPrice": "Total Price"
+  },
+  "fodderCategories": {
+    "all": "All",
+    "green_fodder": "Green Fodder",
+    "dry_fodder": "Dry Fodder",
+    "maize_fodder": "Maize Fodder",
+    "hay": "Hay",
+    "silage": "Silage",
+    "grass": "Grass",
+    "crop_residue": "Crop Residue",
+    "other": "Other"
+  },
+  "medicineCategories": {
+    "antibiotic": "Antibiotic",
+    "supplement": "Supplement",
+    "dewormer": "Dewormer",
+    "antiseptic": "Antiseptic",
+    "vaccine": "Vaccine",
+    "pain_relief": "Pain Relief",
+    "vitamin": "Vitamin",
+    "other": "Other"
+  },
+  "units": {
+    "kg": "kg",
+    "quintal": "quintal",
+    "ton": "ton",
+    "bundle": "bundle",
+    "bag": "bag",
+    "acre": "acre",
+    "tablet": "Tablet",
+    "capsule": "Capsule",
+    "syrup": "Syrup",
+    "injection": "Injection",
+    "cream": "Cream",
+    "ointment": "Ointment",
+    "drops": "Drops",
+    "powder": "Powder",
+    "other": "Other"
+  },
+  "symptomOptions": {
+    "Unknown": "Unknown",
+    "Normal": "Normal",
+    "Reduced": "Reduced",
+    "Absent": "Absent",
+    "Present": "Present",
+    "Excessive": "Excessive",
+    "Not Applicable": "Not Applicable"
   }
 }

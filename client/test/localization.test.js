@@ -4,7 +4,16 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import i18n, { LANGUAGE_STORAGE_KEY, changeAppLanguage } from '../src/i18n/index.js';
-import { getStatusLabel, getRoleLabel, getSessionLabel, getGenderLabel } from '../src/i18n/statusMap.js';
+import {
+  getStatusLabel,
+  getRoleLabel,
+  getSessionLabel,
+  getGenderLabel,
+  getFodderCategoryLabel,
+  getMedicineCategoryLabel,
+  getUnitLabel,
+  getSymptomOptionLabel
+} from '../src/i18n/statusMap.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const LOCALES_DIR = path.resolve(__dirname, '../src/i18n/locales');
@@ -128,5 +137,35 @@ describe('Website-Wide English & Marathi Localization Suite', () => {
     assert.equal(storage.get(LANGUAGE_STORAGE_KEY), 'en');
     assert.equal(getStatusLabel('pending'), 'Pending');
     assert.equal(getRoleLabel('veterinarian'), 'Veterinarian');
+  });
+
+  it('4. Fodder categories, medicine categories, units, and symptom options translate cleanly in EN and MR', async () => {
+    const fodderExpected = {
+      All: 'सर्व',
+      'Green Fodder': 'हिरवा चारा',
+      'Dry Fodder': 'सुका चारा',
+      'Maize Fodder': 'मका चारा',
+      Hay: 'वाळलेला गवताचा चारा',
+      Silage: 'मुरवलेला चारा',
+      Grass: 'गवत',
+      'Crop Residue': 'पिकांचे अवशेष',
+      Other: 'इतर'
+    };
+
+    await changeAppLanguage('mr');
+    for (const [enVal, mrVal] of Object.entries(fodderExpected)) {
+      assert.equal(getFodderCategoryLabel(enVal), mrVal);
+    }
+    assert.equal(getMedicineCategoryLabel('Antibiotic'), 'प्रतिजैविक (अँटिबायोटिक)');
+    assert.equal(getUnitLabel('kg'), 'किलो');
+    assert.equal(getSymptomOptionLabel('Present'), 'आहे');
+
+    await changeAppLanguage('en');
+    for (const enVal of Object.keys(fodderExpected)) {
+      assert.equal(getFodderCategoryLabel(enVal), enVal);
+    }
+    assert.equal(getMedicineCategoryLabel('Antibiotic'), 'Antibiotic');
+    assert.equal(getUnitLabel('kg'), 'kg');
+    assert.equal(getSymptomOptionLabel('Present'), 'Present');
   });
 });
