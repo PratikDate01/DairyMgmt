@@ -34,6 +34,13 @@ Gauseva's AI Disease Screening module is grounded in publicly available, peer-re
   - **License:** **CC BY 4.0**
   - **Scope & Limitation:** Tabular sensor/clinical parameters (udder temperature, hardness, pain index, milk indicators). **Not** an image dataset; therefore, Gauseva does **not** claim image-based Mastitis classification from this dataset.
 
+### Local CSV Symptom Dataset (`dataset/cattle_health_dataset.csv`)
+- **Source:** `thyagarajank/Cattle-disease-prediction-using-Machine-Learning` (`Training.csv` + `Testing.csv`)
+- **Record Count:** **448** deduplicated cattle-health records across **26** disease categories (15 farmer-observable symptom columns + metadata).
+- **License Note:** Public GitHub repository without a separate `LICENSE` file (`licensingStatus: unresolved`); intended for prototype/research demonstration only and not cleared for commercial redistribution without author permission or replacement.
+- **Selected Model:** `LogisticRegression (class_weight=balanced)` (`gauseva-tabular-logreg-v2.0`) selected via 5-fold `GroupKFold` CV (`0.8193` test accuracy, `0.8042` weighted F1, `0.30` inconclusive threshold, `25` conflicting symptom profiles flagged as `isAmbiguous: true`).
+- **Audit Reports:** See `dataset/metadata/csv_dataset_report.json`, `dataset/metadata/tabular_evaluation_report.json`, `dataset/metadata/conflicting_profiles_report.json`, `dataset/metadata/phase31_audit_report.md`, and `dataset/metadata/phase32_model_reliability_report.md`.
+
 ---
 
 ## 2. Folder Organization
@@ -82,11 +89,17 @@ dataset/
    - Evaluates on `dataset/test/` and writes `dataset/metadata/evaluation_report.json`.
    - Saves weights to `ai_service/models/cattle_disease_model.pth`.
 
-4. **Start the AI Inference Microservice:**
+4. **Start the AI Inference Microservice (Image `/predict` & Tabular `/predict-tabular`):**
    ```bash
    uvicorn ai_service.app:app --host 0.0.0.0 --port 8000
    ```
-   And set `AI_DISEASE_MODEL_URL=http://localhost:8000/predict` in `server/.env`.
+   And set `AI_DISEASE_MODEL_URL=http://localhost:8000/predict` and `AI_TABULAR_MODEL_URL=http://localhost:8000/predict-tabular` in `server/.env`.
+
+5. **Validate & Retrain the Local CSV Symptom Model (Optional):**
+   ```bash
+   python dataset/scripts/validate_csv_dataset.py
+   python dataset/scripts/train_tabular_model.py
+   ```
 
 ---
 

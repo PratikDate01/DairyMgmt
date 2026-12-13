@@ -36,31 +36,32 @@ The Dairy & Medical Management System connects Dairy Farmers, Dairy Owners, Medi
 ---
 
 ## 2. Main Features
-- **OTP Authentication**: Phone-based authentication with transactional email OTP verification via Brevo API.
-- **Role-Based Access Control (RBAC)**: Distinct dashboards and permissions for Farmer, Dairy Owner, Medical Provider, and Admin.
-- **Dairy Connections**: Farmers search and request connections with Dairy Owners; Dairy Owners approve or reject requests.
-- **Milk Collection Management**: Daily morning/evening milk logging with quantity (Liters), FAT %, SNF %, and automatic total rate calculation.
-- **Automated Billing & Payments**: Period-based unpaid milk collection summaries, preview payouts, and status tracking (Pending/Completed).
-- **Veterinary Medicine Catalog**: Medical Providers add/update medicines, manage stock levels, and set prices.
-- **Medicine Request Workflow**: Multi-step request state machine: `Requested` -> `Accepted` -> `Packed` -> `Ready for Pickup` -> `Completed`.
-- **Analytics & Reporting**: Daily, weekly, and monthly reports for milk yield, earnings, collection totals, and pending payouts.
+- **OTP & Google Authentication**: Phone/email authentication with transactional email OTP verification via Brevo API, Google Sign-In, and single-email multi-role switching (`activeRole`).
+- **Role-Based Access Control (RBAC)**: Distinct dashboards and permissions for Farmer, Dairy Owner, Veterinarian, Medical Provider, and Admin.
+- **Cattle Management & AI Disease Screening**: Individual cattle profiles, **Image-Based Screening** (PyTorch CNN `/predict`), and **Symptom-Based Health Screening** (`gauseva-tabular-logreg-v2.0` trained on a local 448-record CSV dataset `/predict-tabular`, with ambiguity/inconclusive safeguards).
+- **Veterinarian Recommendations, Consultation & Geolocation Sharing**: 100-point vet matching, automated escalation, consent-based farmer location sharing (GPS or manual address + OpenStreetMap link for authorized vets), and full clinical examination/diagnosis/prescription/follow-up workflows.
+- **50 MB Image Uploads (GridFS)**: Streaming `multer` + magic-byte validation + MongoDB GridFS storage supporting up to 50 MB per image across Cattle photos, AI Disease Scanner, Fodder Marketplace, and Prescription OCR (`Tesseract.js`).
+- **Website-Wide English & Marathi Localization**: Full bilingual UI (`i18next` / `react-i18next`, 1,846 synchronized EN/MR keys) with Devanagari typography support and `localStorage` persistence.
+- **Dairy Connections, Milk Collection & Automated Billing**: Daily morning/evening shifts, FAT/SNF rate calculation, 10-day settlement cycles, and financial reports.
+- **Veterinary Medicine Catalog & Fodder Marketplace**: Inventory management, prescription OCR matching, medicine order state machine, and farmer-to-farmer fodder listings.
 
 ---
 
 ## 3. User Roles
-1. **Farmer (`FARMER`)**: Views connections, milk records, payment history, reports, catalog of medicines, and places medicine requests.
-2. **Dairy Owner (`DAIRY_OWNER`)**: Manages farmer connections, logs daily milk collections, calculates payouts, processes payments, and views collection analytics.
-3. **Medical Provider (`MEDICAL_PROVIDER`)**: Manages medicine inventory, sets stock availability, accepts/packs/fulfills medicine orders placed by farmers.
-4. **Admin (`ADMIN`)**: System-wide overview of users, connections, system activity, and administrative management.
+1. **Farmer (`farmer`)**: Manages cattle, runs image/symptom AI disease screenings, shares consent-based location with vets, browses medicines/fodder, and tracks milk collections & payouts.
+2. **Dairy Owner (`dairyOwner`)**: Manages farmer connections, logs daily milk collections, processes settlements, and views analytics.
+3. **Veterinarian (`veterinarian`)**: Reviews consultation requests, views authorized farmer locations, conducts clinical exams, diagnoses, prescriptions, and follow-ups.
+4. **Medical Provider (`medicalProvider`)**: Manages medicine inventory, stock levels, and fulfills farmer medicine orders.
+5. **Admin (`admin`)**: System-wide oversight of users, professional verifications, complaints, reports, and AI dataset/model status.
 
 ---
 
 ## 4. Technology Stack
-- **Frontend**: React 19, Vite, Tailwind CSS v4, Lucide React, React Router DOM v7
-- **Backend**: Node.js (v24.15.0), Express.js (ES Modules), Mongoose, Express Validator, JSON Web Token (JWT)
-- **Database**: MongoDB Atlas (Cloud Database)
-- **Email Service**: Brevo (formerly Sendinblue) Transactional Email API
-- **Authentication**: OTP Verification + JWT Bearer Tokens + RBAC Middleware
+- **Frontend**: React 19, Vite, Tailwind CSS v4, Lucide React, React Router DOM v7, i18next / react-i18next (English & Marathi)
+- **Backend**: Node.js (v24.15.0), Express.js (ES Modules), Mongoose, Multer, MongoDB GridFS, Tesseract.js, Express Validator, JSON Web Token (JWT)
+- **AI Microservice**: Python 3.13, FastAPI, Uvicorn, scikit-learn (`LogisticRegression`), PyTorch
+- **Database**: MongoDB Atlas (Cloud Database + GridFS for 50 MB images)
+- **Email Service**: Brevo Transactional Email API
 
 ---
 

@@ -822,6 +822,29 @@ All buttons declare explicit `type="button"` preventing accidental form submissi
 - **Client Production Build (`npm run build` in `client/`)**: Vite bundle compiled cleanly in 1.15s with zero errors.
 - **Git Push**: Committed and pushed to `origin/main` on GitHub (`https://github.com/PratikDate01/DairyMgmt.git`).
 
+---
+
+## Recent Enhancements (Dataset Integration, Geolocation, 50 MB Uploads & Localization)
+
+### 1. Cattle-Health Dataset & Symptom-Based Tabular Screening (`dataset/`, `ai_service/`)
+- **Image Dataset Pipeline**: Documented open CC BY 4.0 datasets (`10.17632/w36hpf86j2.1`, `10.5281/zenodo.7779246`, `10.17632/pc79byc827.1`) with `download_dataset.py`, SHA-256 deduplicated `prepare_dataset.py`, and PyTorch `train_model.py` (`ai_service/app.py` `/predict`).
+- **Local CSV Symptom Dataset (`dataset/cattle_health_dataset.csv`)**: 448 deduplicated cattle-health records across 26 classes (`validate_csv_dataset.py`, `csv_dataset_report.json`). Source GitHub repository has no `LICENSE` file (`licensingStatus: unresolved`, prototype/research use only).
+- **Model Selection & Reliability (`train_tabular_model.py`)**: 5-fold `GroupKFold` CV selected `LogisticRegression (class_weight=balanced)` (`gauseva-tabular-logreg-v2.0`, test accuracy `0.8193`, weighted F1 `0.8042`). Confidence threshold `0.30` and 25 conflicting symptom profiles (`conflicting_profiles_report.json`) flag `isInconclusive` / `isAmbiguous` with `overlappingConditions` via `/predict-tabular`.
+- **Admin Oversight**: `GET /api/admin/ai-dataset-info` surfaces dataset provenance, split counts, evaluation metrics, conflict counts, calibration status (`Not Established`), and licensing status on `AdminDashboard.jsx`.
+
+### 2. Consent-Based Farmer Geolocation Sharing
+- **Models & Privacy (`server/src/utils/locationUtils.js`, `User.js`, `VetRequest.js`)**: Supports GPS coordinates, manual address entry (village, taluka, district, state, postal code, landmark), and saved profile location (`PUT /api/auth/location`).
+- **Consent & RBAC**: Consultation requests snapshot `farmerLocation` only when `consentGranted` is true, expose it only to the assigned veterinarian/admin, allow consent revocation (`PATCH /api/vet-requests/:id/location-consent`), and provide a validated OpenStreetMap **View on Map** link (`LocationDisplayCard.jsx`).
+
+### 3. 50 MB Photo Upload Support via MongoDB GridFS
+- **Streaming Storage (`uploadController.js`, `uploadRoutes.js`, `imageValidation.js`)**: `multer.diskStorage` (`os.tmpdir()`) + streaming magic-byte verification (JPEG/PNG/WEBP) + MongoDB GridFS (`gauseva_images` bucket) up to **50 MB per image**, avoiding MongoDB's 16 MB BSON limit and Node heap bloat.
+- **Updated Upload Flows**: Applied across `AIDiseaseScanner.jsx`, `FodderMarketplace.jsx`, `MyCattle.jsx`, and `Medicines.jsx` (`FormData` OCR up to 50 MB).
+
+### 4. Website-Wide English & Marathi Localization
+- **Synchronized Resources**: 1,846 keys across all 9 English and 9 Marathi namespaces (`0` missing keys, `0` empty Marathi values), Devanagari font stack (`Noto Sans Devanagari`, `Nirmala UI`, `Mangal`), and automated verification in `client/test/localization.test.js`.
+- **Current Verification Counts**: Server suite `32/32` passing (`npm test`), Client suite `22/22` passing (`npm test`), Client production build (`vite build`) succeeding.
+
+
 
 
 

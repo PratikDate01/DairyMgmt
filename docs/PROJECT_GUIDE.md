@@ -758,4 +758,18 @@ To present this project effectively during a college evaluation, follow this 10-
 4. **Local Hardware Constraints:** Camera access requires browser HTTPS or localhost permissions.
 
 ---
+---
+
+## Recent System Enhancements (Phases 31–33)
+
+1. **Cattle-Health Dataset & Symptom-Based Tabular Screening (`dataset/`, `ai_service/`)**:
+   - Added local 448-record CSV symptom dataset (`dataset/cattle_health_dataset.csv`) across 26 classes, validated by `validate_csv_dataset.py` and trained with `train_tabular_model.py` using 5-fold `GroupKFold` CV (`LogisticRegression`, `gauseva-tabular-logreg-v2.0`, test accuracy `0.8193`, weighted F1 `0.8042`).
+   - FastAPI `/predict-tabular` enforces a `0.30` inconclusive threshold and detects 25 known conflicting symptom profiles (`isAmbiguous`, `overlappingConditions`). Existing PyTorch `/predict` image pipeline is preserved.
+2. **Consent-Based Farmer Location Sharing**:
+   - Added `savedLocation` (`PUT /api/auth/location`), `farmerLocation` snapshots on `VetRequest`, consent revocation (`PATCH /api/vet-requests/:id/location-consent`), `LocationPicker.jsx`, and `LocationDisplayCard.jsx` (with OpenStreetMap **View on Map** links for authorized veterinarians).
+3. **50 MB Image Upload Support (MongoDB GridFS)**:
+   - Added `/api/uploads/image` streaming via `multer` + magic-byte validation (`imageValidation.js`) into GridFS (`gauseva_images`), updating `AIDiseaseScanner.jsx`, `FodderMarketplace.jsx`, `MyCattle.jsx`, and `Medicines.jsx` (OCR) to support up to 50 MB per image.
+4. **Website-Wide English & Marathi Localization**:
+   - Synchronized 1,846 keys across all 9 EN/MR namespaces (`client/test/localization.test.js`), localized OCR and clinical modal labels, and verified `32/32` server tests, `22/22` client tests, and `vite build`.
+
 *Documentation compiled for Diploma Final Year Project Evaluation & Technical Audit.*

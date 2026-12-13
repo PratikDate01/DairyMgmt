@@ -110,6 +110,14 @@ npm run dev
 ```
 *Expected Output*: Vite dev server listening on `http://localhost:5173`.
 
+### STEP 11B (Optional): Start Python AI Microservice
+For live Symptom-Based CSV Screening (`/predict-tabular`) and Image Screening (`/predict`), install Python dependencies and start FastAPI from the project root:
+```bash
+pip install -r ai_service/requirements.txt
+uvicorn ai_service.app:app --host 0.0.0.0 --port 8000
+```
+Set `AI_DISEASE_MODEL_URL=http://127.0.0.1:8000/predict` and `AI_TABULAR_MODEL_URL=http://127.0.0.1:8000/predict-tabular` in `server/.env`. (If omitted or offline, the backend safely returns an inconclusive preliminary screening result.)
+
 ---
 
 ### STEP 12: Open Browser & Test Authentication
